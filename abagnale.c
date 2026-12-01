@@ -1985,8 +1985,8 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
     panic();
   }
 
-  if (t->a != NULL && t->a->position_close(w_ctx->db, w_ctx->e, w_ctx->m, t, p))
-    tl = true;
+  if (t->a != NULL)
+    tl = t->a->position_close(w_ctx->db, w_ctx->e, w_ctx->m, t, p);
 
   if (sl) {
     if (!p->sl_trg.set) {
