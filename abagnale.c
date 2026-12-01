@@ -2772,19 +2772,19 @@ static void trade_bet(const struct worker_ctx *restrict const w_ctx,
   Numeric_scale(q_fees, w_ctx->m->q_sc);
 
   /*
-   * Due to fees in quote being relative to prices, calculating costs in
-   * advance is impossible. Two times the fee in quote at the current price plus
-   * ten percent of the currently available quote account balance are reserved
-   * to try to ensure positions can get closed without running out of funds.
-   * "INSUFFICIENT_FUND" kind of messages indicate this logic failed and manual
-   * maintenance is required by either supplying the needed funds, updating
-   * the "STATUS" column of the "TRADES" table of the correspdonding position to
-   * "SUSPENDED" and restarting the application, or by inspecting the
-   * application is capable of recovering automatically.
+   * Calculating costs in advance is impossible. Two times the fee in quote at
+   * the current price from ninety percent of the currently available quote
+   * account balance are used to try to ensure positions can get closed
+   * without running out of funds. "INSUFFICIENT_FUND" kind of messages indicate
+   * this logic failed and manual maintenance may be required by either
+   * supplying the needed funds, updating the "STATUS" column of the "TRADES"
+   * table of the correspdonding position to "SUSPENDED" and restarting the
+   * application, or by inspecting the application is capable of recovering
+   * automatically.
    */
   Numeric_mul_to(Numeric_2, q_fees, q_costs);
-  Numeric_sub_to(q_avail, q_costs, r0);
-  Numeric_mul_to(r0, ninety_percent_factor, q_avail);
+  Numeric_mul_to(q_avail, ninety_percent_factor, r0);
+  Numeric_sub_to(r0, q_costs, q_avail);
 
   char *restrict const b = Numeric_to_char(p->b_ordered, w_ctx->m->b_sc);
   char *restrict const pr = Numeric_to_char(p->price, w_ctx->m->p_sc);
