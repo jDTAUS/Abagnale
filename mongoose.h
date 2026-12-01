@@ -17,7 +17,7 @@
 //
 // SPDX-License-Identifier: GPL-2.0-only or commercial
 
-// $JDTAUS$
+// $JDTAUS: mongoose.h 9893 2026-12-01 13:58:14Z schulte $
 // Origin: https://github.com/cesanta/mongoose 7.23
 // Modifications: None.
 
