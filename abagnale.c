@@ -2774,7 +2774,7 @@ static void trade_bet(const struct worker_ctx *restrict const w_ctx,
   /*
    * Calculating costs in advance is impossible. Two times the fee in quote at
    * the current price from ninety percent of the currently available quote
-   * account balance are used to try to ensure positions can get closed
+   * account balance is used to try to ensure positions can get closed
    * without running out of funds. "INSUFFICIENT_FUND" kind of messages indicate
    * this logic failed and manual maintenance may be required by either
    * supplying the needed funds, updating the "STATUS" column of the "TRADES"
