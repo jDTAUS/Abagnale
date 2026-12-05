@@ -34,6 +34,7 @@
 #include "version.h"
 
 #include <errno.h>
+#include <math.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,7 +81,6 @@ struct Numeric *restrict Numeric_1;
 struct Numeric *restrict Numeric_neg1;
 struct Numeric *restrict Numeric_2;
 struct Numeric *restrict Numeric_neg2;
-struct Numeric *restrict Numeric_4;
 struct Numeric *restrict Numeric_5;
 struct Numeric *restrict Numeric_7;
 struct Numeric *restrict Numeric_10;
@@ -88,7 +88,7 @@ struct Numeric *restrict Numeric_24;
 struct Numeric *restrict Numeric_60;
 struct Numeric *restrict Numeric_100;
 struct Numeric *restrict Numeric_1000;
-
+struct Numeric *restrict Numeric_pi;
 struct Numeric *restrict Numeric_usec_ns;
 struct Numeric *restrict Numeric_msec_ns;
 struct Numeric *restrict Numeric_sec_ns;
@@ -236,7 +236,6 @@ int main(int argc, char *argv[]) {
   Numeric_neg1 = Numeric_from_int(-1);
   Numeric_2 = Numeric_from_int(2);
   Numeric_neg2 = Numeric_from_int(-2);
-  Numeric_4 = Numeric_from_int(4);
   Numeric_5 = Numeric_from_int(5);
   Numeric_7 = Numeric_from_int(7);
   Numeric_10 = Numeric_from_int(10);
@@ -244,6 +243,7 @@ int main(int argc, char *argv[]) {
   Numeric_60 = Numeric_from_int(60);
   Numeric_100 = Numeric_from_int(100);
   Numeric_1000 = Numeric_from_int(1000);
+  Numeric_pi = Numeric_from_double(acos(-1.0));
 
   Numeric_sec_ns = Numeric_from_long(1000000000L);
   Numeric_usec_ns = Numeric_div(Numeric_sec_ns, Numeric_1000);
@@ -358,7 +358,6 @@ int main(int argc, char *argv[]) {
   Numeric_delete(Numeric_neg1);
   Numeric_delete(Numeric_2);
   Numeric_delete(Numeric_neg2);
-  Numeric_delete(Numeric_4);
   Numeric_delete(Numeric_5);
   Numeric_delete(Numeric_7);
   Numeric_delete(Numeric_10);
@@ -366,6 +365,7 @@ int main(int argc, char *argv[]) {
   Numeric_delete(Numeric_60);
   Numeric_delete(Numeric_100);
   Numeric_delete(Numeric_1000);
+  Numeric_delete(Numeric_pi);
 
   Numeric_delete(Numeric_sec_ns);
   Numeric_delete(Numeric_usec_ns);
