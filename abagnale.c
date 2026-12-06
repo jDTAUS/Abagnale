@@ -2772,15 +2772,15 @@ static void trade_bet(const struct worker_ctx *restrict const w_ctx,
   Numeric_scale(q_fees, w_ctx->m->q_sc);
 
   /*
-   * Calculating costs in advance is impossible. Two times the fee in quote at
-   * the current price from ninety percent of the currently available quote
-   * account balance is used to try to ensure positions can get closed
-   * without running out of funds. "INSUFFICIENT_FUND" kind of messages indicate
-   * this logic failed and manual maintenance may be required by either
-   * supplying the needed funds, updating the "STATUS" column of the "TRADES"
-   * table of the correspdonding position to "SUSPENDED" and restarting the
-   * application, or by inspecting the application is capable of recovering
-   * automatically.
+   * Calculating costs in advance is impossible because of the future being
+   * unpredictable. Two times the fee in quote at the current price from ninety
+   * percent of the currently available quote account balance is reserved to try
+   * to ensure positions can get opened or closed without running out of funds.
+   * "INSUFFICIENT_FUND" kind of messages indicate this logic failed to
+   * compensate market movements and manual maintenance is required by either
+   * supplying funds, updating the "STATUS" column of the "TRADES" table of the
+   * corresponding position to "SUSPENDED" and restarting the application, or by
+   * manually inspecting market recovery.
    */
   Numeric_mul_to(Numeric_2, q_fees, q_costs);
   Numeric_mul_to(q_avail, ninety_percent_factor, r0);
