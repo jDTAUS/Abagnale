@@ -1644,7 +1644,7 @@ static void position_cancel(const struct worker_ctx *restrict const w_ctx,
   const struct abag_tls *restrict const tls = abag_tls();
   struct Numeric *restrict const r0 = tls->position_cancel.r0;
 
-  Numeric_mul_to(p->cl_factor, Numeric_pi, r0);
+  Numeric_mul_to(p->cl_factor, Numeric_e, r0);
   Numeric_copy_to(r0, p->cl_factor);
 
   switch (p->type) {

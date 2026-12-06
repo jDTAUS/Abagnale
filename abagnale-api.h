@@ -50,7 +50,7 @@ extern const struct Numeric *restrict const Numeric_24;
 extern const struct Numeric *restrict const Numeric_60;
 extern const struct Numeric *restrict const Numeric_100;
 extern const struct Numeric *restrict const Numeric_1000;
-extern const struct Numeric *restrict const Numeric_pi;
+extern const struct Numeric *restrict const Numeric_e;
 
 extern const struct Numeric *restrict const Numeric_usec_ns;
 extern const struct Numeric *restrict const Numeric_msec_ns;

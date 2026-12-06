@@ -88,7 +88,7 @@ struct Numeric *restrict Numeric_24;
 struct Numeric *restrict Numeric_60;
 struct Numeric *restrict Numeric_100;
 struct Numeric *restrict Numeric_1000;
-struct Numeric *restrict Numeric_pi;
+struct Numeric *restrict Numeric_e;
 struct Numeric *restrict Numeric_usec_ns;
 struct Numeric *restrict Numeric_msec_ns;
 struct Numeric *restrict Numeric_sec_ns;
@@ -243,7 +243,7 @@ int main(int argc, char *argv[]) {
   Numeric_60 = Numeric_from_int(60);
   Numeric_100 = Numeric_from_int(100);
   Numeric_1000 = Numeric_from_int(1000);
-  Numeric_pi = Numeric_from_double(acos(-1.0));
+  Numeric_e = Numeric_from_double(exp(1.0));
 
   Numeric_sec_ns = Numeric_from_long(1000000000L);
   Numeric_usec_ns = Numeric_div(Numeric_sec_ns, Numeric_1000);
@@ -365,7 +365,7 @@ int main(int argc, char *argv[]) {
   Numeric_delete(Numeric_60);
   Numeric_delete(Numeric_100);
   Numeric_delete(Numeric_1000);
-  Numeric_delete(Numeric_pi);
+  Numeric_delete(Numeric_e);
 
   Numeric_delete(Numeric_sec_ns);
   Numeric_delete(Numeric_usec_ns);
