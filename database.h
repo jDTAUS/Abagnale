@@ -55,8 +55,6 @@ struct db_stats_rec {
   struct Numeric *sd_min;
   struct Numeric *sd_max;
   struct Numeric *sd_avg;
-  struct Numeric *bcl_factor;
-  struct Numeric *scl_factor;
 };
 
 struct db_trade_rec {
@@ -199,10 +197,6 @@ void db_volatility_close(const void *const);
 
 bool db_stats(struct db_stats_rec *const, const void *const, const char *const,
               const char *const);
-void db_stats_bcl_factor(const void *const, const char *const,
-                         const char *const, struct Numeric *const);
-void db_stats_scl_factor(const void *const, const char *const,
-                         const char *const, struct Numeric *const);
 
 void db_trades_open(const void *const, const char *const, const char *const);
 bool db_trades_next(struct db_trade_rec *const, const void *const);

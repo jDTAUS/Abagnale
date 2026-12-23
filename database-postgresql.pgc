@@ -764,8 +764,6 @@ bool db_stats(struct db_stats_rec *const stats, const void *const db,
   int sd_max_ind[1] = {0};
   numeric *sd_avg = Numeric_db(stats->sd_avg);
   int sd_avg_ind[1] = {0};
-  numeric *bcl_factor = Numeric_db(stats->bcl_factor);
-  numeric *scl_factor = Numeric_db(stats->scl_factor);
   EXEC SQL END DECLARE SECTION;
   EXEC SQL WHENEVER SQLWARNING CALL db_warn();
   EXEC SQL WHENEVER SQLERROR GOTO fatal;
@@ -775,19 +773,15 @@ bool db_stats(struct db_stats_rec *const stats, const void *const db,
     SELECT "MIN_BUY_ORDER_DURATION_NANOS",
            "MAX_BUY_ORDER_DURATION_NANOS",
            "AVG_BUY_ORDER_DURATION_NANOS",
-           "BUY_ORDER_CANCEL_FACTOR",
            "MIN_SELL_ORDER_DURATION_NANOS",
            "MAX_SELL_ORDER_DURATION_NANOS",
-           "AVG_SELL_ORDER_DURATION_NANOS",
-           "SELL_ORDER_CANCEL_FACTOR"
+           "AVG_SELL_ORDER_DURATION_NANOS"
     INTO :bd_min :bd_min_ind,
          :bd_max :bd_max_ind,
          :bd_avg :bd_avg_ind,
-         :bcl_factor,
          :sd_min :sd_min_ind,
          :sd_max :sd_max_ind,
-         :sd_avg :sd_avg_ind,
-         :scl_factor
+         :sd_avg :sd_avg_ind
     FROM "STATISTICS"
     WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
   EXEC SQL AT :con COMMIT;
@@ -813,84 +807,6 @@ not_found:
 fatal:
   fail("%s: SQLSTATE %s: SQLCODE %ld: %s", con, sqlca.sqlstate, sqlca.sqlcode,
        sqlca.sqlerrm.sqlerrmc);
-}
-
-void db_stats_bcl_factor(const void *const db, const char *const e_id,
-                         const char *const m_id, struct Numeric *const factor) {
-#ifdef ABAG_SQL_DEBUG
-  ECPGdebug(1, stdout);
-#endif
-  // clang-format off
-  EXEC SQL BEGIN DECLARE SECTION;
-  const char *con = String_chars(db);
-  const char *sql_e_id = e_id;
-  const char *sql_m_id = m_id;
-  numeric *sql_factor = Numeric_db(factor);
-  EXEC SQL END DECLARE SECTION;
-  EXEC SQL WHENEVER SQLWARNING CALL db_warn();
-  EXEC SQL WHENEVER SQLERROR GOTO fatal;
-  EXEC SQL WHENEVER NOT FOUND GOTO not_found;
-  EXEC SQL AT :con BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
-  EXEC SQL AT :con
-    UPDATE "STATISTICS"
-    SET "BUY_ORDER_CANCEL_FACTOR" = :sql_factor
-    WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
-  EXEC SQL AT :con COMMIT;
-  // clang-format on
-#ifdef ABAG_SQL_DEBUG
-  ECPGdebug(0, stdout);
-#endif
-  return;
-not_found:
-  // clang-format off
-  EXEC SQL AT :con ROLLBACK;
-  // clang-format on
-#ifdef ABAG_SQL_DEBUG
-  ECPGdebug(0, stdout);
-#endif
-  return;
-fatal:
-  fail("%s: SQLSTATE %s: SQLCODE %ld: EXCHANGE_ID='%s': MARKET_ID='%s': %s",
-       con, sqlca.sqlstate, sqlca.sqlcode, e_id, m_id, sqlca.sqlerrm.sqlerrmc);
-}
-
-void db_stats_scl_factor(const void *const db, const char *const e_id,
-                         const char *const m_id, struct Numeric *const factor) {
-#ifdef ABAG_SQL_DEBUG
-  ECPGdebug(1, stdout);
-#endif
-  // clang-format off
-  EXEC SQL BEGIN DECLARE SECTION;
-  const char *con = String_chars(db);
-  const char *sql_e_id = e_id;
-  const char *sql_m_id = m_id;
-  numeric *sql_factor = Numeric_db(factor);
-  EXEC SQL END DECLARE SECTION;
-  EXEC SQL WHENEVER SQLWARNING CALL db_warn();
-  EXEC SQL WHENEVER SQLERROR GOTO fatal;
-  EXEC SQL WHENEVER NOT FOUND GOTO not_found;
-  EXEC SQL AT :con BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
-  EXEC SQL AT :con
-    UPDATE "STATISTICS"
-    SET "SELL_ORDER_CANCEL_FACTOR" = :sql_factor
-    WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
-  EXEC SQL AT :con COMMIT;
-  // clang-format on
-#ifdef ABAG_SQL_DEBUG
-  ECPGdebug(0, stdout);
-#endif
-  return;
-not_found:
-  // clang-format off
-  EXEC SQL AT :con ROLLBACK;
-  // clang-format on
-#ifdef ABAG_SQL_DEBUG
-  ECPGdebug(0, stdout);
-#endif
-  return;
-fatal:
-  fail("%s: SQLSTATE %s: SQLCODE %ld: EXCHANGE_ID='%s': MARKET_ID='%s': %s",
-       con, sqlca.sqlstate, sqlca.sqlcode, e_id, m_id, sqlca.sqlerrm.sqlerrmc);
 }
 
 void db_trade_bfill(const void *const db, const char *const e_id,

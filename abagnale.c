@@ -116,9 +116,6 @@ struct abag_tls {
     struct Numeric *restrict o_pr;
     struct Numeric *restrict r0;
   } position_trade;
-  struct trade_create_vars {
-    struct db_stats_rec *restrict stats;
-  } trade_create;
   struct trade_maintain_vars {
     struct Numeric *restrict q_delta;
     struct Numeric *restrict q_costs;
@@ -366,21 +363,10 @@ static struct abag_tls *const abag_tls(void) {
     tls->position_timeout.stats->sd_min = Numeric_new();
     tls->position_timeout.stats->sd_max = Numeric_new();
     tls->position_timeout.stats->sd_avg = Numeric_new();
-    tls->position_timeout.stats->bcl_factor = Numeric_new();
-    tls->position_timeout.stats->scl_factor = Numeric_new();
     tls->position_maintain.m = Numeric_new();
     tls->position_trigger.sr = Numeric_new();
     tls->position_trade.o_pr = Numeric_new();
     tls->position_trade.r0 = Numeric_new();
-    tls->trade_create.stats = heap_malloc(sizeof(struct db_stats_rec));
-    tls->trade_create.stats->bd_min = Numeric_new();
-    tls->trade_create.stats->bd_max = Numeric_new();
-    tls->trade_create.stats->bd_avg = Numeric_new();
-    tls->trade_create.stats->sd_min = Numeric_new();
-    tls->trade_create.stats->sd_max = Numeric_new();
-    tls->trade_create.stats->sd_avg = Numeric_new();
-    tls->trade_create.stats->bcl_factor = Numeric_new();
-    tls->trade_create.stats->scl_factor = Numeric_new();
     tls->trade_maintain.q_delta = Numeric_new();
     tls->trade_maintain.q_costs = Numeric_new();
     tls->trade_maintain.q_profit = Numeric_new();
@@ -483,22 +469,11 @@ static void abag_tls_dtor(void *e) {
   Numeric_delete(tls->position_timeout.stats->sd_min);
   Numeric_delete(tls->position_timeout.stats->sd_max);
   Numeric_delete(tls->position_timeout.stats->sd_avg);
-  Numeric_delete(tls->position_timeout.stats->bcl_factor);
-  Numeric_delete(tls->position_timeout.stats->scl_factor);
   heap_free(tls->position_timeout.stats);
   Numeric_delete(tls->position_maintain.m);
   Numeric_delete(tls->position_trigger.sr);
   Numeric_delete(tls->position_trade.o_pr);
   Numeric_delete(tls->position_trade.r0);
-  Numeric_delete(tls->trade_create.stats->bd_min);
-  Numeric_delete(tls->trade_create.stats->bd_max);
-  Numeric_delete(tls->trade_create.stats->bd_avg);
-  Numeric_delete(tls->trade_create.stats->sd_min);
-  Numeric_delete(tls->trade_create.stats->sd_max);
-  Numeric_delete(tls->trade_create.stats->sd_avg);
-  Numeric_delete(tls->trade_create.stats->bcl_factor);
-  Numeric_delete(tls->trade_create.stats->scl_factor);
-  heap_free(tls->trade_create.stats);
   Numeric_delete(tls->trade_maintain.q_delta);
   Numeric_delete(tls->trade_maintain.q_costs);
   Numeric_delete(tls->trade_maintain.q_profit);
@@ -689,7 +664,7 @@ static inline void position_init(struct Position *restrict const p) {
   p->q_fees = Numeric_copy(Numeric_0);
   p->q_filled = Numeric_copy(Numeric_0);
   p->cl_samples = Numeric_copy(Numeric_0);
-  p->cl_factor = Numeric_copy(Numeric_1);
+  p->cl_factor = Numeric_copy(Numeric_e);
   p->sl_samples = Numeric_copy(Numeric_0);
   p->tl_samples = Numeric_copy(Numeric_0);
   p->tp_samples = Numeric_copy(Numeric_0);
@@ -1589,7 +1564,7 @@ static void position_fill(const struct worker_ctx *restrict const w_ctx,
   if (order->settled) {
     p->done = true;
     Numeric_copy_to(order->dnanos, p->dnanos);
-    Numeric_copy_to(Numeric_1, p->cl_factor);
+    Numeric_copy_to(Numeric_e, p->cl_factor);
     trigger_reset(&p->sl_trg);
     trigger_reset(&p->tl_trg);
     trigger_reset(&p->tp_trg);
@@ -1607,10 +1582,6 @@ static void position_fill(const struct worker_ctx *restrict const w_ctx,
                    order->settled ? dsecs : NULL, order->b_filled,
                    order->q_filled, order->q_fees, t_done);
 
-    if (order->settled)
-      db_stats_bcl_factor(w_ctx->db, String_chars(w_ctx->e->id),
-                          String_chars(w_ctx->m->id), p->cl_factor);
-
     if (t_done)
       t->status = TRADE_STATUS_DONE;
     else if (order->settled)
@@ -1622,10 +1593,6 @@ static void position_fill(const struct worker_ctx *restrict const w_ctx,
                    String_chars(w_ctx->m->id), String_chars(order->id), csecs,
                    order->settled ? dsecs : NULL, order->b_filled,
                    order->q_filled, order->q_fees, t_done);
-
-    if (order->settled)
-      db_stats_scl_factor(w_ctx->db, String_chars(w_ctx->e->id),
-                          String_chars(w_ctx->m->id), p->cl_factor);
 
     if (t_done)
       t->status = TRADE_STATUS_DONE;
@@ -1652,23 +1619,17 @@ static void position_cancel(const struct worker_ctx *restrict const w_ctx,
     if (t->p_short.id != NULL) {
       db_trade_breset(w_ctx->db, String_chars(w_ctx->e->id),
                       String_chars(w_ctx->m->id), String_chars(p->id));
+
       t->status = TRADE_STATUS_SOLD;
     }
-
-    db_stats_bcl_factor(w_ctx->db, String_chars(w_ctx->e->id),
-                        String_chars(w_ctx->m->id), p->cl_factor);
-
     break;
   case POSITION_TYPE_SHORT:
     if (t->p_long.id != NULL) {
       db_trade_sreset(w_ctx->db, String_chars(w_ctx->e->id),
                       String_chars(w_ctx->m->id), String_chars(p->id));
+
       t->status = TRADE_STATUS_BOUGHT;
     }
-
-    db_stats_scl_factor(w_ctx->db, String_chars(w_ctx->e->id),
-                        String_chars(w_ctx->m->id), p->cl_factor);
-
     break;
   default:
     panic();
@@ -2575,20 +2536,10 @@ static void trade_create(const struct worker_ctx *restrict const w_ctx,
                          struct Trade *restrict const t,
                          const struct Array *restrict const samples,
                          const struct Sample *restrict const sample) {
-  const struct abag_tls *restrict const tls = abag_tls();
-  struct db_stats_rec *restrict const stats = tls->trade_create.stats;
-
   trade_timeout(w_ctx, t, samples, sample);
 
-  if (db_stats(stats, w_ctx->db, String_chars(w_ctx->e->id),
-               String_chars(w_ctx->m->id))) {
-
-    Numeric_copy_to(stats->bcl_factor, t->p_long.cl_factor);
-    Numeric_copy_to(stats->scl_factor, t->p_short.cl_factor);
-  } else {
-    Numeric_copy_to(Numeric_1, t->p_long.cl_factor);
-    Numeric_copy_to(Numeric_1, t->p_short.cl_factor);
-  }
+  Numeric_copy_to(Numeric_e, t->p_long.cl_factor);
+  Numeric_copy_to(Numeric_e, t->p_short.cl_factor);
 
   // XXX: Calls db_stats(...) again.
   position_timeout(w_ctx, t, &t->p_long, samples, sample);
