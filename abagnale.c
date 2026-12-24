@@ -1736,7 +1736,7 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
     if (t->a != NULL)
       cancel = t->a->position_close(w_ctx->db, w_ctx->e, w_ctx->m, t, p);
 
-    if (Numeric_cmp(p->cl_samples, Numeric_0) <= 0) {
+    if (Numeric_cmp(p->cl_samples, Numeric_1) < 0) {
       cancel = true;
 
       if (verbose) {
@@ -2270,7 +2270,7 @@ static void position_trade(const struct worker_ctx *restrict const w_ctx,
   const struct Numeric *restrict tr_nanos;
 
   if (p->tp_trg.set) {
-    if (Numeric_cmp(p->tp_samples, Numeric_0) <= 0 ||
+    if (Numeric_cmp(p->tp_samples, Numeric_1) < 0 ||
         p->tp_trg.cnt > w_ctx->m_cnf->tp_dlcnt) {
       tr_info = "Take profit";
       tr_nanos = p->tp_trg.nanos;
@@ -2281,7 +2281,7 @@ static void position_trade(const struct worker_ctx *restrict const w_ctx,
   }
 
   if (p->sl_trg.set) {
-    if (Numeric_cmp(p->sl_samples, Numeric_0) <= 0 ||
+    if (Numeric_cmp(p->sl_samples, Numeric_1) < 0 ||
         p->sl_trg.cnt > w_ctx->m_cnf->sl_dlcnt) {
       tr_info = "Stop loss";
       tr_nanos = p->sl_trg.nanos;
@@ -2292,7 +2292,7 @@ static void position_trade(const struct worker_ctx *restrict const w_ctx,
   }
 
   if (p->tl_trg.set) {
-    if (Numeric_cmp(p->tl_samples, Numeric_0) <= 0 ||
+    if (Numeric_cmp(p->tl_samples, Numeric_1) < 0 ||
         p->tl_trg.cnt > w_ctx->m_cnf->tl_dlcnt) {
       tr_info = "Take loss";
       tr_nanos = p->tl_trg.nanos;
