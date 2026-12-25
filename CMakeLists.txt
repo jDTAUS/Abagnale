@@ -1,4 +1,4 @@
-# $JDTAUS$
+# $JDTAUS: CMakeLists.txt 9893 2026-12-01 13:58:14Z schulte $
 
 # Copyright (c) 2026 Christian Schulte <cs@schulte.it>
 #
