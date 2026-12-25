@@ -66,67 +66,67 @@ aud_return="0.25 AUD"
 # abagnale-coinbase-2h.conf
 trade at coinbase using trend return 0.01 EUR window 2h\
 	market ETH@EUR\
-	stop-loss-delay 15m stop-loss-delays 8\
-	take-profit-delay 7.5m take-profit-delays 1\
+	stop-loss-delay 7.5m stop-loss-delays 16\
+	take-profit-delay 3.75m take-profit-delays 1\
 	take-loss-delay 15m take-loss-delays 8
 
 trade at coinbase using trend return 0.01 USDC window 2h\
 	market BTC@USDC\
 	market ETH@USDC\
 	market YFI@USDC\
-	stop-loss-delay 15m stop-loss-delays 8\
-	take-profit-delay 7.5m take-profit-delays 1\
+	stop-loss-delay 7.5m stop-loss-delays 16\
+	take-profit-delay 3.75m take-profit-delays 1\
 	take-loss-delay 15m take-loss-delays 8
 
 # abagnale-coinbase-4h.conf
 trade at coinbase using trend return 0.01 EUR window 4h\
 	market SOL@EUR\
-	stop-loss-delay 30m stop-loss-delays 8\
-	take-profit-delay 15m take-profit-delays 1\
+	stop-loss-delay 15m stop-loss-delays 16\
+	take-profit-delay 7.5m take-profit-delays 1\
 	take-loss-delay 30m take-loss-delays 8
 
 # abagnale-coinbase-5h.conf
 trade at coinbase using trend return 0.01 EUR window 5h\
 	market BTC@EUR\
-	stop-loss-delay 37.5m stop-loss-delays 8\
-	take-profit-delay 18.75m take-profit-delays 1\
+	stop-loss-delay 18.75m stop-loss-delays 16\
+	take-profit-delay 9.375m take-profit-delays 1\
 	take-loss-delay 37.5m take-loss-delays 8
 
 # abagnale-coinbase-72h.conf
 trade at coinbase using trend return $eur_return window 72h\
 	market AAVE@EUR\
 	market USDC@EUR\
-	stop-loss-delay 9h stop-loss-delays 8\
-	take-profit-delay 4.5h take-profit-delays 1\
+	stop-loss-delay 4.5h stop-loss-delays 16\
+	take-profit-delay 2.25h take-profit-delays 1\
 	take-loss-delay 9h take-loss-delays 8
 
 # abagnale-coinbase-108h.conf
 trade at coinbase using trend return $eur_return window 108h\
 	market ADA@EUR\
-	stop-loss-delay 13.5h stop-loss-delays 8\
-	take-profit-delay 6.75h take-profit-delays 1\
+	stop-loss-delay 6.75h stop-loss-delays 16\
+	take-profit-delay 3.375h take-profit-delays 1\
 	take-loss-delay 13.5h take-loss-delays 8
 
 # abagnale-coinbase-144h.conf
 trade at coinbase using trend return $eur_return window 144h\
 	market ICP@EUR\
-	stop-loss-delay 18h stop-loss-delays 8\
-	take-profit-delay 9h take-profit-delays 1\
+	stop-loss-delay 9h stop-loss-delays 16\
+	take-profit-delay 4.5h take-profit-delays 1\
 	take-loss-delay 18h take-loss-delays 8
 
 # abagnale-coinbase-180h.conf
 trade at coinbase using trend return $eur_return window 180h\
 	market UNI@EUR\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-coinbase-324h.conf
 trade at coinbase using trend return $btc_return window 324h\
 	market ETH@BTC\
 	market YFI@BTC\
-	stop-loss-delay 40.5h stop-loss-delays 8\
-	take-profit-delay 20.25h take-profit-delays 1\
+	stop-loss-delay 20.25h stop-loss-delays 16\
+	take-profit-delay 10.125h take-profit-delays 1\
 	take-loss-delay 40.5h take-loss-delays 8
 
 trade at coinbase using trend return $eur_return window 324h\
@@ -135,14 +135,14 @@ trade at coinbase using trend return $eur_return window 324h\
 	market BCH@EUR\
 	market LTC@EUR\
 	market XLM@EUR\
-	stop-loss-delay 40.5h stop-loss-delays 8\
-	take-profit-delay 20.25h take-profit-delays 1\
+	stop-loss-delay 20.25h stop-loss-delays 16\
+	take-profit-delay 10.125h take-profit-delays 1\
 	take-loss-delay 40.5h take-loss-delays 8
 
 trade at coinbase using trend return 10 DOGE window 324h\
 	market DOGE@EUR\
-	stop-loss-delay 40.5h stop-loss-delays 8\
-	take-profit-delay 20.25h take-profit-delays 1\
+	stop-loss-delay 20.25h stop-loss-delays 16\
+	take-profit-delay 10.125h take-profit-delays 1\
 	take-loss-delay 40.5h take-loss-delays 8
 
 # abagnale-coinbase-648h.conf
@@ -153,8 +153,8 @@ trade at coinbase using trend return $btc_return window 648h\
 	market COMP@BTC\
 	market SOL@BTC\
 	market XLM@BTC\
-	stop-loss-delay 81h stop-loss-delays 8\
-	take-profit-delay 40.5h take-profit-delays 1\
+	stop-loss-delay 40.5h stop-loss-delays 16\
+	take-profit-delay 20.25h take-profit-delays 1\
 	take-loss-delay 81h take-loss-delays 8
 
 trade at coinbase using trend return $eur_return window 648h\
@@ -163,8 +163,8 @@ trade at coinbase using trend return $eur_return window 648h\
 	market ETC@EUR\
 	market SHIB@EUR\
 	market SNX@EUR\
-	stop-loss-delay 81h stop-loss-delays 8\
-	take-profit-delay 40.5h take-profit-delays 1\
+	stop-loss-delay 40.5h stop-loss-delays 16\
+	take-profit-delay 20.25h take-profit-delays 1\
 	take-loss-delay 81h take-loss-delays 8
 
 # abagnale-coinbase-1296h.conf
@@ -178,21 +178,21 @@ trade at coinbase using trend return $btc_return window 1296h\
 	market ICP@BTC\
 	market LTC@BTC\
 	market UNI@BTC\
-	stop-loss-delay 192h stop-loss-delays 8\
-	take-profit-delay 81h take-profit-delays 1\
+	stop-loss-delay 81h stop-loss-delays 16\
+	take-profit-delay 40.5h take-profit-delays 1\
 	take-loss-delay 192h take-loss-delays 8
 
 trade at coinbase using trend return 30 DOGE window 1296h\
 	market DOGE@BTC\
-	stop-loss-delay 192h stop-loss-delays 8\
-	take-profit-delay 81h take-profit-delays 1\
+	stop-loss-delay 81h stop-loss-delays 16\
+	take-profit-delay 40.5h take-profit-delays 1\
 	take-loss-delay 192h take-loss-delays 8
 
 trade at coinbase using trend return $eth_return window 1296h\
 	market ADA@ETH\
 	market BAT@ETH\
-	stop-loss-delay 192h stop-loss-delays 8\
-	take-profit-delay 81h take-profit-delays 1\
+	stop-loss-delay 81h stop-loss-delays 16\
+	take-profit-delay 40.5h take-profit-delays 1\
 	take-loss-delay 192h take-loss-delays 8
 
 trade at coinbase using trend return $eur_return window 1296h\
@@ -202,22 +202,22 @@ trade at coinbase using trend return $eur_return window 1296h\
 	market FIL@EUR\
 	market GRT@EUR\
 	market MANA@EUR\
-	stop-loss-delay 192h stop-loss-delays 8\
-	take-profit-delay 81h take-profit-delays 1\
+	stop-loss-delay 81h stop-loss-delays 16\
+	take-profit-delay 40.5h take-profit-delays 1\
 	take-loss-delay 192h take-loss-delays 8
 
 # abagnale-coinbase-2592h.conf
 trade at coinbase using trend return $btc_return window 2592h\
 	market BAT@BTC\
 	market FIL@BTC\
-	stop-loss-delay 324h stop-loss-delays 8\
-	take-profit-delay 162h take-profit-delays 1\
+	stop-loss-delay 162h stop-loss-delays 16\
+	take-profit-delay 81h take-profit-delays 1\
 	take-loss-delay 324h take-loss-delays 8
 
 trade at coinbase using trend return $eth_return window 2592h\
 	market SOL@ETH\
-	stop-loss-delay 324h stop-loss-delays 8\
-	take-profit-delay 162h take-profit-delays 1\
+	stop-loss-delay 162h stop-loss-delays 16\
+	take-profit-delay 81h take-profit-delays 1\
 	take-loss-delay 324h take-loss-delays 8
 
 # abagnale-coinbase-all-aud.conf
@@ -275,8 +275,8 @@ trade at coinbase using trend return $aud_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @AUD$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-coinbase-all-brl.conf
@@ -334,8 +334,8 @@ trade at coinbase using trend return $brl_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @BRL$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-coinbase-all-btc.conf
@@ -393,8 +393,8 @@ trade at coinbase using trend return $btc_return window 180h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @BTC$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-coinbase-all-cad.conf
@@ -451,8 +451,8 @@ trade at coinbase using trend return $cad_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @CAD$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-coinbase-all-eth.conf
@@ -510,8 +510,8 @@ trade at coinbase using trend return $eth_return window 180h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @ETH$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-coinbase-all-eur.conf
@@ -569,8 +569,8 @@ trade at coinbase using trend return $eur_return window 180h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @EUR$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-coinbase-all-gbp.conf
@@ -628,8 +628,8 @@ trade at coinbase using trend return $gbp_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @GBP$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-coinbase-all-inr.conf
@@ -687,8 +687,8 @@ trade at coinbase using trend return $inr_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @INR$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-coinbase-all-sgd.conf
@@ -746,8 +746,8 @@ trade at coinbase using trend return $sgd_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @SGD$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-coinbase-all-usdc.conf
@@ -805,8 +805,8 @@ trade at coinbase using trend return $usdc_return window 180h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @USDC$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-coinbase-all-usdt.conf
@@ -864,8 +864,8 @@ trade at coinbase using trend return $usdt_return window 180h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @USDT$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-coinbase-all-usd.conf
@@ -923,15 +923,15 @@ trade at coinbase using trend return $usd_return window 36h\
 		not YFI@BTC\
 		not YFI@USDC\
 		match @USD$\
-	stop-loss-delay 4.5h stop-loss-delays 8\
-	take-profit-delay 2.25h take-profit-delays 1\
+	stop-loss-delay 2.25h stop-loss-delays 16\
+	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
 # abagnale-bitvavo-1h.conf
 trade at bitvavo using trend return 0.01 EUR window 1h\
 	market PROM@EUR\
-	stop-loss-delay 0.125h stop-loss-delays 8\
-	take-profit-delay 0.0625h take-profit-delays 1\
+	stop-loss-delay 3.75m stop-loss-delays 16\
+	take-profit-delay 1.875m take-profit-delays 1\
 	take-loss-delay 0.125h take-loss-delays 8
 
 # abagnale-bitvavo-2h.conf
@@ -940,30 +940,30 @@ trade at bitvavo using trend return 0.01 EUR window 2h\
 	market BNB@EUR\
 	market ETH@EUR\
 	market YFI@EUR\
-	stop-loss-delay 15m stop-loss-delays 8\
-	take-profit-delay 7.5m take-profit-delays 1\
+	stop-loss-delay 7.5m stop-loss-delays 16\
+	take-profit-delay 3.75m take-profit-delays 1\
 	take-loss-delay 15m take-loss-delays 8
 
 trade at bitvavo using trend return 0.01 USDC window 2h\
 	market BTC@USDC\
 	market ETH@USDC\
-	stop-loss-delay 15m stop-loss-delays 8\
-	take-profit-delay 7.5m take-profit-delays 1\
+	stop-loss-delay 7.5m stop-loss-delays 16\
+	take-profit-delay 3.75m take-profit-delays 1\
 	take-loss-delay 15m take-loss-delays 8
 
 # abagnale-bitvavo-4h.conf
 trade at bitvavo using trend return 0.01 EUR window 4h\
 	market SOL@EUR\
-	stop-loss-delay 30m stop-loss-delays 8\
-	take-profit-delay 15m take-profit-delays 1\
+	stop-loss-delay 15m stop-loss-delays 16\
+	take-profit-delay 7.5m take-profit-delays 1\
 	take-loss-delay 30m take-loss-delays 8
 
 # abagnale-bitvavo-5h.conf
 trade at bitvavo using trend return 0.01 EUR window 5h\
 	market BTC@EUR\
 	market ILV@EUR\
-	stop-loss-delay 37.5m stop-loss-delays 8\
-	take-profit-delay 18.75m take-profit-delays 1\
+	stop-loss-delay 18.75m stop-loss-delays 16\
+	take-profit-delay 9.375m take-profit-delays 1\
 	take-loss-delay 37.5m take-loss-delays 8
 
 # abagnale-bitvavo-72h.conf
@@ -972,8 +972,8 @@ trade at bitvavo using trend return $eur_return window 72h\
 	market DOT@EUR\
 	market USELESS@EUR\
 	market XLM@EUR\
-	stop-loss-delay 9h stop-loss-delays 8\
-	take-profit-delay 4.5h take-profit-delays 1\
+	stop-loss-delay 4.5h stop-loss-delays 16\
+	take-profit-delay 2.25h take-profit-delays 1\
 	take-loss-delay 9h take-loss-delays 8
 
 # abagnale-bitvavo-324h.conf
@@ -1168,15 +1168,15 @@ trade at bitvavo using trend return $eur_return window 324h\
 	market ZORA@EUR\
 	market ZRO@EUR\
 	market ZRX@EUR\
-	stop-loss-delay 40.5h stop-loss-delays 8\
-	take-profit-delay 20.25h take-profit-delays 1\
+	stop-loss-delay 21.375h stop-loss-delays 16\
+	take-profit-delay 10.6875h take-profit-delays 1\
 	take-loss-delay 40.5h take-loss-delays 8
 
 trade at bitvavo using trend return $usdc_return window 324h\
 	market ADA@USDC\
 	market XRP@USDC\
-	stop-loss-delay 40.5h stop-loss-delays 8\
-	take-profit-delay 20.25h take-profit-delays 1\
+	stop-loss-delay 21.375h stop-loss-delays 16\
+	take-profit-delay 10.6875h take-profit-delays 1\
 	take-loss-delay 40.5h take-loss-delays 8
 
 # abagnale-bitvavo-648h.conf
@@ -1267,8 +1267,8 @@ trade at bitvavo using trend return $eur_return window 648h\
 	market WIF@EUR\
 	market XDC@EUR\
 	market YGG@EUR\
-	stop-loss-delay 81h stop-loss-delays 8\
-	take-profit-delay 40.5h take-profit-delays 1\
+	stop-loss-delay 40.5h stop-loss-delays 16\
+	take-profit-delay 20.25h take-profit-delays 1\
 	take-loss-delay 81h take-loss-delays 8
 
 # abagnale-bitvavo-1296h.conf
@@ -1380,8 +1380,8 @@ trade at bitvavo using trend return $eur_return window 1296h\
 	market ZIG@EUR\
 	market ZKP@EUR\
 	market ZRC@EUR\
-	stop-loss-delay 192h stop-loss-delays 8\
-	take-profit-delay 81h take-profit-delays 1\
+	stop-loss-delay 81h stop-loss-delays 16\
+	take-profit-delay 40.5h take-profit-delays 1\
 	take-loss-delay 192h take-loss-delays 8
 
 trade at bitvavo using trend return $usdc_return window 1296h\
@@ -1390,8 +1390,8 @@ trade at bitvavo using trend return $usdc_return window 1296h\
 	market PEPE@USDC\
 	market SUI@USDC\
 	market TIA@USDC\
-	stop-loss-delay 192h stop-loss-delays 8\
-	take-profit-delay 81h take-profit-delays 1\
+	stop-loss-delay 81h stop-loss-delays 16\
+	take-profit-delay 40.5h take-profit-delays 1\
 	take-loss-delay 192h take-loss-delays 8
 
 # abagnale-bitvavo-all-eur.conf
@@ -1802,8 +1802,8 @@ trade at bitvavo using trend return $eur_return window 180h\
 		not ZRO@EUR\
 		not ZRX@EUR\
 		match @EUR$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
 # abagnale-bitvavo-all-usdc.conf
@@ -2214,7 +2214,7 @@ trade at bitvavo using trend return $usdc_return window 72h\
 		not ZRO@EUR\
 		not ZRX@EUR\
 		match @USDC$\
-	stop-loss-delay 22.5h stop-loss-delays 8\
-	take-profit-delay 11.25h take-profit-delays 1\
+	stop-loss-delay 11.25h stop-loss-delays 16\
+	take-profit-delay 5.625h take-profit-delays 1\
 	take-loss-delay 22.5h take-loss-delays 8
 
