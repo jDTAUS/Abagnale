@@ -1,4 +1,4 @@
-/* $JDTAUS$ */
+/* $JDTAUS: abagnale-api.h 9900 2026-12-06 05:58:42Z schulte $ */
 
 /*
  * Copyright (c) 2026 Christian Schulte <cs@schulte.it>
