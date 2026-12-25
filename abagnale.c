@@ -1774,7 +1774,6 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
 
     if (order->status == ORDER_STATUS_FILLED) {
       position_fill(w_ctx, t, p, order);
-      position_timeout(w_ctx, t, p, samples, sample);
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
@@ -1799,9 +1798,10 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
 
         heap_free(p_info);
       }
+
+      position_timeout(w_ctx, t, p, samples, sample);
     } else if (order->status == ORDER_STATUS_OPEN) {
       position_open(w_ctx, t, p, order);
-      position_timeout(w_ctx, t, p, samples, sample);
 
       if (verbose) {
         samples_per_hour(m, samples);
@@ -1828,6 +1828,8 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
         Numeric_char_free(m_asc);
         heap_free(p_info);
       }
+
+      position_timeout(w_ctx, t, p, samples, sample);
     } else if (order->status == ORDER_STATUS_FAILED ||
                order->status == ORDER_STATUS_CANCELLED ||
                order->status == ORDER_STATUS_EXPIRED) {
@@ -1854,7 +1856,6 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
     } else if (order->status == ORDER_STATUS_PENDING ||
                order->status == ORDER_STATUS_QUEUED ||
                order->status == ORDER_STATUS_CANCEL_QUEUED) {
-      position_timeout(w_ctx, t, p, samples, sample);
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
@@ -1873,6 +1874,8 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
 
         heap_free(p_info);
       }
+
+      position_timeout(w_ctx, t, p, samples, sample);
       goto free;
     } else {
       werr("%s: %s: Position: Order status unknown: %s %u\n",
