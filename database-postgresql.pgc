@@ -831,12 +831,13 @@ void db_stats_open_duration(const void *const db, const char *const e_id,
       "STATISTICS"
     SET
       "OPEN_MIN_NANOS" =
-        MIN(COALESCE("OPEN_MIN_NANOS", :sql_dur), :sql_dur),
+        LEAST(COALESCE("OPEN_MIN_NANOS", :sql_dur::numeric), :sql_dur::numeric),
       "OPEN_MAX_NANOS" =
-        MAX(COALESCE("OPEN_MAX_NANOS", :sql_dur), :sql_dur),
+        GREATEST(COALESCE("OPEN_MAX_NANOS", :sql_dur::numeric),
+          :sql_dur::numeric),
       "OPEN_AVG_NANOS" =
-        (COALESCE("OPEN_AVG_NANOS", 0) * COALESCE("OPEN_CNT", 0) + :sql_dur) /
-          COALESCE("OPEN_CNT", 0) + 1,
+        (COALESCE("OPEN_AVG_NANOS", 0) * COALESCE("OPEN_CNT", 0) +
+          :sql_dur::numeric) / (COALESCE("OPEN_CNT", 0) + 1),
       "OPEN_CNT" = COALESCE("OPEN_CNT", 0) + 1
     WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
   EXEC SQL AT :con COMMIT;
@@ -907,13 +908,15 @@ void db_stats_close_duration(const void *const db, const char *const e_id,
       "STATISTICS"
     SET
       "CLOSE_MIN_NANOS" =
-        MIN(COALESCE("CLOSE_MIN_NANOS", :sql_dur), :sql_dur),
+        LEAST(COALESCE("CLOSE_MIN_NANOS", :sql_dur::numeric),
+          :sql_dur::numeric),
       "CLOSE_MAX_NANOS" =
-        MAX(COALESCE("CLOSE_MAX_NANOS", :sql_dur), :sql_dur),
+        GREATEST(COALESCE("CLOSE_MAX_NANOS", :sql_dur::numeric),
+          :sql_dur::numeric),
       "CLOSE_AVG_NANOS" =
-        (COALESCE("CLOSE_AVG_NANOS", 0) * COALESCE("CLOSE_CNT", 0) + :sql_dur) /
-          COALESCE("CLOSE_CNT", 0) + 1,
-      "CLOSE_CNT" = COALECSE("CLOSE_CNT", 0) + 1
+        (COALESCE("CLOSE_AVG_NANOS", 0) * COALESCE("CLOSE_CNT", 0) +
+          :sql_dur::numeric) / (COALESCE("CLOSE_CNT", 0) + 1),
+      "CLOSE_CNT" = COALESCE("CLOSE_CNT", 0) + 1
     WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
   EXEC SQL AT :con COMMIT;
   // clang-format on
