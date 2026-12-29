@@ -94,6 +94,7 @@ struct abag_tls {
   struct position_fill_vars {
     struct Numeric *restrict csecs;
     struct Numeric *restrict dsecs;
+    struct Numeric *restrict r0;
   } position_fill;
   struct position_cancel_vars {
     struct Numeric *restrict r0;
@@ -350,6 +351,7 @@ static struct abag_tls *const abag_tls(void) {
     tls->position_open.csecs = Numeric_new();
     tls->position_fill.csecs = Numeric_new();
     tls->position_fill.dsecs = Numeric_new();
+    tls->position_fill.r0 = Numeric_new();
     tls->position_cancel.r0 = Numeric_new();
     tls->position_timeout.age = Numeric_new();
     tls->position_timeout.stats_to = Numeric_new();
@@ -357,12 +359,12 @@ static struct abag_tls *const abag_tls(void) {
     tls->position_timeout.total_to = Numeric_new();
     tls->position_timeout.r0 = Numeric_new();
     tls->position_timeout.stats = heap_malloc(sizeof(struct db_stats_rec));
-    tls->position_timeout.stats->bd_min = Numeric_new();
-    tls->position_timeout.stats->bd_max = Numeric_new();
-    tls->position_timeout.stats->bd_avg = Numeric_new();
-    tls->position_timeout.stats->sd_min = Numeric_new();
-    tls->position_timeout.stats->sd_max = Numeric_new();
-    tls->position_timeout.stats->sd_avg = Numeric_new();
+    tls->position_timeout.stats->open_min = Numeric_new();
+    tls->position_timeout.stats->open_max = Numeric_new();
+    tls->position_timeout.stats->open_avg = Numeric_new();
+    tls->position_timeout.stats->close_min = Numeric_new();
+    tls->position_timeout.stats->close_max = Numeric_new();
+    tls->position_timeout.stats->close_avg = Numeric_new();
     tls->position_maintain.m = Numeric_new();
     tls->position_trigger.sr = Numeric_new();
     tls->position_trade.o_pr = Numeric_new();
@@ -457,18 +459,19 @@ static void abag_tls_dtor(void *e) {
   Numeric_delete(tls->position_open.csecs);
   Numeric_delete(tls->position_fill.csecs);
   Numeric_delete(tls->position_fill.dsecs);
+  Numeric_delete(tls->position_fill.r0);
   Numeric_delete(tls->position_cancel.r0);
   Numeric_delete(tls->position_timeout.age);
   Numeric_delete(tls->position_timeout.stats_to);
   Numeric_delete(tls->position_timeout.factor_to);
   Numeric_delete(tls->position_timeout.total_to);
   Numeric_delete(tls->position_timeout.r0);
-  Numeric_delete(tls->position_timeout.stats->bd_min);
-  Numeric_delete(tls->position_timeout.stats->bd_max);
-  Numeric_delete(tls->position_timeout.stats->bd_avg);
-  Numeric_delete(tls->position_timeout.stats->sd_min);
-  Numeric_delete(tls->position_timeout.stats->sd_max);
-  Numeric_delete(tls->position_timeout.stats->sd_avg);
+  Numeric_delete(tls->position_timeout.stats->open_min);
+  Numeric_delete(tls->position_timeout.stats->open_max);
+  Numeric_delete(tls->position_timeout.stats->open_avg);
+  Numeric_delete(tls->position_timeout.stats->close_min);
+  Numeric_delete(tls->position_timeout.stats->close_max);
+  Numeric_delete(tls->position_timeout.stats->close_avg);
   heap_free(tls->position_timeout.stats);
   Numeric_delete(tls->position_maintain.m);
   Numeric_delete(tls->position_trigger.sr);
@@ -1554,6 +1557,7 @@ static void position_fill(const struct worker_ctx *restrict const w_ctx,
   const struct abag_tls *restrict const tls = abag_tls();
   struct Numeric *restrict const csecs = tls->position_fill.csecs;
   struct Numeric *restrict const dsecs = tls->position_fill.dsecs;
+  struct Numeric *restrict const r0 = tls->position_fill.r0;
 
   Numeric_copy_to(order->cnanos, p->cnanos);
   Numeric_copy_to(order->b_filled, p->b_filled);
@@ -1587,6 +1591,16 @@ static void position_fill(const struct worker_ctx *restrict const w_ctx,
     else if (order->settled)
       t->status = TRADE_STATUS_BOUGHT;
 
+    if (t->status == TRADE_STATUS_DONE || t->status == TRADE_STATUS_BOUGHT) {
+      Numeric_sub_to(p->dnanos, p->cnanos, r0);
+
+      if (t->p_short.id == NULL)
+        db_stats_open_duration(w_ctx->db, String_chars(w_ctx->e->id),
+                               String_chars(w_ctx->m->id), r0);
+      else
+        db_stats_close_duration(w_ctx->db, String_chars(w_ctx->e->id),
+                                String_chars(w_ctx->m->id), r0);
+    }
     break;
   case POSITION_TYPE_SHORT:
     db_trade_sfill(w_ctx->db, String_chars(w_ctx->e->id),
@@ -1599,6 +1613,16 @@ static void position_fill(const struct worker_ctx *restrict const w_ctx,
     else if (order->settled)
       t->status = TRADE_STATUS_SOLD;
 
+    if (t->status == TRADE_STATUS_DONE || t->status == TRADE_STATUS_SOLD) {
+      Numeric_sub_to(p->dnanos, p->cnanos, r0);
+
+      if (t->p_long.id == NULL)
+        db_stats_open_duration(w_ctx->db, String_chars(w_ctx->e->id),
+                               String_chars(w_ctx->m->id), r0);
+      else
+        db_stats_close_duration(w_ctx->db, String_chars(w_ctx->e->id),
+                                String_chars(w_ctx->m->id), r0);
+    }
     break;
   default:
     panic();
@@ -1662,21 +1686,47 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
   struct Numeric *restrict const total_to = tls->position_timeout.total_to;
   struct Numeric *restrict const r0 = tls->position_timeout.r0;
   struct db_stats_rec *restrict const stats = tls->position_timeout.stats;
+  const struct Numeric *restrict min_nanos = NULL;
+  const struct Numeric *restrict max_nanos = NULL;
   const bool db = db_stats(stats, w_ctx->db, String_chars(w_ctx->e->id),
                            String_chars(w_ctx->m->id));
 
   switch (p->type) {
   case POSITION_TYPE_LONG:
-    if (db && !stats->bd_avg_null)
-      Numeric_copy_to(stats->bd_avg, stats_to);
-    else
-      Numeric_copy_to(w_ctx->m_cnf->wnanos, stats_to);
+    if (t->p_short.id == NULL) {
+      min_nanos = w_ctx->m_cnf->open_minnanos;
+      max_nanos = w_ctx->m_cnf->open_maxnanos;
+
+      Numeric_copy_to(db && !stats->open_avg_null ? stats->open_avg
+                                                  : w_ctx->m_cnf->wnanos,
+                      stats_to);
+
+    } else {
+      min_nanos = w_ctx->m_cnf->close_minnanos;
+      max_nanos = w_ctx->m_cnf->close_maxnanos;
+
+      Numeric_copy_to(db && !stats->close_avg_null ? stats->close_avg
+                                                   : w_ctx->m_cnf->wnanos,
+                      stats_to);
+    }
     break;
   case POSITION_TYPE_SHORT:
-    if (db && !stats->sd_avg_null)
-      Numeric_copy_to(stats->sd_avg, stats_to);
-    else
-      Numeric_copy_to(w_ctx->m_cnf->wnanos, stats_to);
+    if (t->p_long.id == NULL) {
+      min_nanos = w_ctx->m_cnf->open_minnanos;
+      max_nanos = w_ctx->m_cnf->open_maxnanos;
+
+      Numeric_copy_to(db && !stats->open_avg_null ? stats->open_avg
+                                                  : w_ctx->m_cnf->wnanos,
+                      stats_to);
+
+    } else {
+      min_nanos = w_ctx->m_cnf->close_minnanos;
+      max_nanos = w_ctx->m_cnf->close_maxnanos;
+
+      Numeric_copy_to(db && !stats->close_avg_null ? stats->close_avg
+                                                   : w_ctx->m_cnf->wnanos,
+                      stats_to);
+    }
     break;
   default:
     panic();
@@ -1685,28 +1735,11 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
   Numeric_add_to(sample->nanos, stats_to, p->pnanos);
   Numeric_mul_to(stats_to, p->cl_factor, factor_to);
 
-  switch (p->type) {
-  case POSITION_TYPE_LONG:
-    if (w_ctx->m_cnf->bo_minnanos != NULL &&
-        Numeric_cmp(w_ctx->m_cnf->bo_minnanos, factor_to) > 0)
-      Numeric_copy_to(w_ctx->m_cnf->bo_minnanos, factor_to);
+  if (min_nanos != NULL && Numeric_cmp(min_nanos, factor_to) > 0)
+    Numeric_copy_to(min_nanos, factor_to);
 
-    if (w_ctx->m_cnf->bo_maxnanos != NULL &&
-        Numeric_cmp(w_ctx->m_cnf->bo_maxnanos, factor_to) < 0)
-      Numeric_copy_to(w_ctx->m_cnf->bo_maxnanos, factor_to);
-    break;
-  case POSITION_TYPE_SHORT:
-    if (w_ctx->m_cnf->so_minnanos != NULL &&
-        Numeric_cmp(w_ctx->m_cnf->so_minnanos, factor_to) > 0)
-      Numeric_copy_to(w_ctx->m_cnf->so_minnanos, factor_to);
-
-    if (w_ctx->m_cnf->so_maxnanos != NULL &&
-        Numeric_cmp(w_ctx->m_cnf->so_maxnanos, factor_to) < 0)
-      Numeric_copy_to(w_ctx->m_cnf->so_maxnanos, factor_to);
-    break;
-  default:
-    panic();
-  }
+  if (max_nanos != NULL && Numeric_cmp(max_nanos, factor_to) < 0)
+    Numeric_copy_to(max_nanos, factor_to);
 
   Numeric_sub_to(sample->nanos, p->cnanos, age);
   Numeric_sub_to(factor_to, age, total_to);

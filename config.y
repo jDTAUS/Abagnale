@@ -110,11 +110,10 @@ static void sym_delete(void *restrict const v) {
 }
 %}
 
-%token AT APIKEY APISECRET CDP DATABASE DEMANDDURMAX DEMANDDURMIN DNSTO
-%token DNSV4 DNSV6 ERROR EXCHANGE INCLUDE MARKET MATCH NOT RETURN
-%token STOPLOSSDELAY STOPLOSSDELAYS SUPPLYDURMAX SUPPLYDURMIN TAKELOSSDELAY
-%token TAKELOSSDELAYS TAKEPROFITDELAY TAKEPROFITDELAYS TARGET TRADE USER
-%token USING VOLATILITY WINDOW
+%token AT APIKEY APISECRET CDP CLOSEMAX CLOSEMIN DATABASE DNSTO DNSV4 DNSV6
+%token ERROR EXCHANGE INCLUDE MARKET MATCH NOT OPENMAX OPENMIN RETURN
+%token STOPLOSSDELAY STOPLOSSDELAYS TAKELOSSDELAY TAKELOSSDELAYS TAKEPROFITDELAY
+%token TAKEPROFITDELAYS TARGET TRADE USER USING VOLATILITY WINDOW
 
 %token <v.string> STRING
 %token <v.number> NUMBER
@@ -506,37 +505,37 @@ opt_trade : TAKELOSSDELAY nanos {
           } marketconf {
             m_pats = NULL;
           }
-          | SUPPLYDURMAX nanos {
-            if (m_cnf->so_maxnanos != NULL) {
-              yyerror("supply-duration-max already specified\n");
+          | CLOSEMAX nanos {
+            if (m_cnf->close_maxnanos != NULL) {
+              yyerror("close-timeout-max already specified\n");
               Numeric_delete($2);
               YYERROR;
             }
-            m_cnf->so_maxnanos = $2;
+            m_cnf->close_maxnanos = $2;
           }
-          | SUPPLYDURMIN nanos {
-            if (m_cnf->so_minnanos != NULL) {
-              yyerror("supply-duration-min already specified\n");
+          | CLOSEMIN nanos {
+            if (m_cnf->close_minnanos != NULL) {
+              yyerror("close-timeout-min already specified\n");
               Numeric_delete($2);
               YYERROR;
             }
-            m_cnf->so_minnanos = $2;
+            m_cnf->close_minnanos = $2;
           }
-          | DEMANDDURMAX nanos {
-            if (m_cnf->bo_maxnanos != NULL) {
-              yyerror("demand-duration-max already specified\n");
+          | OPENMAX nanos {
+            if (m_cnf->open_maxnanos != NULL) {
+              yyerror("open-timeout-max already specified\n");
               Numeric_delete($2);
               YYERROR;
             }
-            m_cnf->bo_maxnanos = $2;
+            m_cnf->open_maxnanos = $2;
           }
-          | DEMANDDURMIN nanos {
-            if (m_cnf->bo_minnanos != NULL) {
-              yyerror("demand-duration-min already specified\n");
+          | OPENMIN nanos {
+            if (m_cnf->open_minnanos != NULL) {
+              yyerror("open-timeout-min already specified\n");
               Numeric_delete($2);
               YYERROR;
             }
-            m_cnf->bo_minnanos = $2;
+            m_cnf->open_minnanos = $2;
           }
           | STOPLOSSDELAY nanos {
             if (m_cnf->sl_dlnanos != NULL) {
@@ -737,9 +736,9 @@ int lookup(char *s) {
       {"api-secret", APISECRET},
       {"at", AT},
       {"cdp-api-key", CDP},
+      {"close-timeout-max", CLOSEMAX},
+      {"close-timeout-min", CLOSEMIN},
       {"database", DATABASE},
-      {"demand-timeout-max", DEMANDDURMAX},
-      {"demand-timeout-min", DEMANDDURMIN},
       {"dns-timeout", DNSTO},
       {"dns-v4", DNSV4},
       {"dns-v6", DNSV6},
@@ -748,11 +747,11 @@ int lookup(char *s) {
       {"market", MARKET},
       {"match", MATCH},
       {"not", NOT},
+      {"open-timeout-max", OPENMAX},
+      {"open-timeout-min", OPENMIN},
       {"return", RETURN},
       {"stop-loss-delay", STOPLOSSDELAY},
       {"stop-loss-delays", STOPLOSSDELAYS},
-      {"supply-timeout-max", SUPPLYDURMAX},
-      {"supply-timeout-min", SUPPLYDURMIN},
       {"take-loss-delay", TAKELOSSDELAY},
       {"take-loss-delays", TAKELOSSDELAYS},
       {"take-profit-delay", TAKEPROFITDELAY},
@@ -1319,10 +1318,10 @@ struct MarketConfig *MarketConfig_new(void) {
   c->v_pc = NULL;
   c->v_wnanos = NULL;
   c->wnanos = NULL;
-  c->bo_minnanos = NULL;
-  c->bo_maxnanos = NULL;
-  c->so_minnanos = NULL;
-  c->so_maxnanos = NULL;
+  c->open_minnanos = NULL;
+  c->open_maxnanos = NULL;
+  c->close_minnanos = NULL;
+  c->close_maxnanos = NULL;
   c->sl_dlnanos = NULL;
   c->tl_dlnanos = NULL;
   c->tp_dlnanos = NULL;
@@ -1349,10 +1348,10 @@ void MarketConfig_delete(void *restrict const c) {
   Numeric_delete(cfg->v_pc);
   Numeric_delete(cfg->v_wnanos);
   Numeric_delete(cfg->wnanos);
-  Numeric_delete(cfg->bo_minnanos);
-  Numeric_delete(cfg->bo_maxnanos);
-  Numeric_delete(cfg->so_minnanos);
-  Numeric_delete(cfg->so_maxnanos);
+  Numeric_delete(cfg->open_minnanos);
+  Numeric_delete(cfg->open_maxnanos);
+  Numeric_delete(cfg->close_minnanos);
+  Numeric_delete(cfg->close_maxnanos);
   Numeric_delete(cfg->sl_dlnanos);
   Numeric_delete(cfg->tl_dlnanos);
   Numeric_delete(cfg->tp_dlnanos);

@@ -69,10 +69,10 @@ struct MarketConfig {
   struct Numeric *restrict v_pc;
   struct Numeric *restrict v_wnanos;
   struct Numeric *restrict wnanos;
-  struct Numeric *restrict bo_minnanos;
-  struct Numeric *restrict bo_maxnanos;
-  struct Numeric *restrict so_minnanos;
-  struct Numeric *restrict so_maxnanos;
+  struct Numeric *restrict open_minnanos;
+  struct Numeric *restrict open_maxnanos;
+  struct Numeric *restrict close_minnanos;
+  struct Numeric *restrict close_maxnanos;
   struct Numeric *restrict sl_dlnanos;
   struct Numeric *restrict tl_dlnanos;
   struct Numeric *restrict tp_dlnanos;

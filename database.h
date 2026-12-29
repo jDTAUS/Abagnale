@@ -43,18 +43,18 @@ struct db_sample_rec {
 };
 
 struct db_stats_rec {
-  bool bd_min_null;
-  bool bd_max_null;
-  bool bd_avg_null;
-  bool sd_min_null;
-  bool sd_max_null;
-  bool sd_avg_null;
-  struct Numeric *bd_min;
-  struct Numeric *bd_max;
-  struct Numeric *bd_avg;
-  struct Numeric *sd_min;
-  struct Numeric *sd_max;
-  struct Numeric *sd_avg;
+  bool open_min_null;
+  bool open_max_null;
+  bool open_avg_null;
+  bool close_min_null;
+  bool close_max_null;
+  bool close_avg_null;
+  struct Numeric *open_min;
+  struct Numeric *open_max;
+  struct Numeric *open_avg;
+  struct Numeric *close_min;
+  struct Numeric *close_max;
+  struct Numeric *close_avg;
 };
 
 struct db_trade_rec {
@@ -197,6 +197,10 @@ void db_volatility_close(const void *const);
 
 bool db_stats(struct db_stats_rec *const, const void *const, const char *const,
               const char *const);
+void db_stats_open_duration(const void *const, const char *const,
+                            const char *const, const struct Numeric *const);
+void db_stats_close_duration(const void *const, const char *const,
+                             const char *const, const struct Numeric *const);
 
 void db_trades_open(const void *const, const char *const, const char *const);
 bool db_trades_next(struct db_trade_rec *const, const void *const);
