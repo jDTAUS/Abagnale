@@ -1748,7 +1748,7 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
     samples_per_nano(r0, samples);
     Numeric_mul_to(r0, total_to, p->cl_samples);
   } else
-    Numeric_copy_to(Numeric_0, p->cl_samples);
+    Numeric_copy_to(Numeric_1, p->cl_samples);
 }
 
 static void position_maintain(const struct worker_ctx *restrict const w_ctx,
