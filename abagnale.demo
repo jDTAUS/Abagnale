@@ -31,7 +31,6 @@ aud_return="0.25 AUD"
 # abagnalectl.conf
 #include /etc/abagnale/abagnale-coinbase-2h.conf
 #include /etc/abagnale/abagnale-coinbase-4h.conf
-#include /etc/abagnale/abagnale-coinbase-5h.conf
 #include /etc/abagnale/abagnale-coinbase-72h.conf
 #include /etc/abagnale/abagnale-coinbase-108h.conf
 #include /etc/abagnale/abagnale-coinbase-144h.conf
@@ -61,34 +60,34 @@ aud_return="0.25 AUD"
 #include /etc/abagnale/abagnale-bitvavo-all-eur.conf
 #include /etc/abagnale/abagnale-bitvavo-all-usdc.conf
 
-# abagnale-coinbase-2h.conf
+# abagnale-coinbase-2h.conf (64:32:8:24h:4)
 trade at coinbase using trend return 0.01 EUR window 2h\
 	market ETH@EUR\
-	open-timeout-min 0.46875m\
+	open-timeout-min 3.75m\
 	close-timeout-min 15m\
-	stop-loss-delay 0.46875m stop-loss-delays 256\
+	stop-loss-delay 1.875m stop-loss-delays 64\
 	take-profit-delay 3.75m take-profit-delays 1\
-	take-loss-delay 15m take-loss-delays 8
+	take-loss-delay 6h take-loss-delays 4
 
 trade at coinbase using trend return 0.01 USDC window 2h\
 	market BTC@USDC\
 	market ETH@USDC\
 	market YFI@USDC\
-	open-timeout-min 0.46875m\
+	open-timeout-min 3.75m\
 	close-timeout-min 15m\
-	stop-loss-delay 0.46875m stop-loss-delays 256\
+	stop-loss-delay 1.875m stop-loss-delays 64\
 	take-profit-delay 3.75m take-profit-delays 1\
-	take-loss-delay 15m take-loss-delays 8
+	take-loss-delay 6h take-loss-delays 4
 
-# abagnale-coinbase-4h.conf
+# abagnale-coinbase-4h.conf (64:32:8:36h:4)
 trade at coinbase using trend return 0.01 EUR window 4h\
 	market BTC@EUR\
 	market SOL@EUR\
-	open-timeout-min 0.9375m\
+	open-timeout-min 7.5m\
 	close-timeout-min 30m\
-	stop-loss-delay 0.9375m stop-loss-delays 256\
+	stop-loss-delay 3.75m stop-loss-delays 64\
 	take-profit-delay 7.5m take-profit-delays 1\
-	take-loss-delay 30m take-loss-delays 8
+	take-loss-delay 9h take-loss-delays 4
 
 # abagnale-coinbase-72h.conf
 trade at coinbase using trend return $eur_return window 72h\
@@ -977,37 +976,37 @@ trade at coinbase using trend return $usd_return window 36h\
 	take-profit-delay 1.125h take-profit-delays 1\
 	take-loss-delay 4.5h take-loss-delays 8
 
-# abagnale-bitvavo-2h.conf
+# abagnale-bitvavo-2h.conf (64:32:8:24h:4)
 trade at bitvavo using trend return 0.01 EUR window 2h\
 	market AAVE@EUR\
 	market BNB@EUR\
 	market ETH@EUR\
 	market PROM@EUR\
 	market YFI@EUR\
-	open-timeout-min 0.46875m\
+	open-timeout-min 3.75m\
 	close-timeout-min 15m\
-	stop-loss-delay 0.46875m stop-loss-delays 256\
+	stop-loss-delay 1.875m stop-loss-delays 64\
 	take-profit-delay 3.75m take-profit-delays 1\
-	take-loss-delay 15m take-loss-delays 8
+	take-loss-delay 6h take-loss-delays 4
 
 trade at bitvavo using trend return 0.01 USDC window 2h\
 	market BTC@USDC\
 	market ETH@USDC\
-	open-timeout-min 0.46875m\
+	open-timeout-min 3.75m\
 	close-timeout-min 15m\
-	stop-loss-delay 0.46875m stop-loss-delays 256\
+	stop-loss-delay 1.875m stop-loss-delays 64\
 	take-profit-delay 3.75m take-profit-delays 1\
-	take-loss-delay 15m take-loss-delays 8
+	take-loss-delay 6h take-loss-delays 4
 
-# abagnale-bitvavo-4h.conf
+# abagnale-bitvavo-4h.conf (64:32:8:36h:4)
 trade at bitvavo using trend return 0.01 EUR window 4h\
 	market BTC@EUR\
 	market SOL@EUR\
-	open-timeout-min 0.9375m\
+	open-timeout-min 7.5m\
 	close-timeout-min 30m\
-	stop-loss-delay 0.9375m stop-loss-delays 256\
+	stop-loss-delay 3.75m stop-loss-delays 64\
 	take-profit-delay 7.5m take-profit-delays 1\
-	take-loss-delay 30m take-loss-delays 8
+	take-loss-delay 9h take-loss-delays 4
 
 # abagnale-bitvavo-72h.conf
 trade at bitvavo using trend return $eur_return window 72h\
