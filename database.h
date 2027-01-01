@@ -2,7 +2,7 @@
 /* $JDTAUS$ */
 
 /*
- * Copyright (c) 2018 - 2026 Christian Schulte <cs@schulte.it>
+ * Copyright (c) 2018 - 2027 Christian Schulte <cs@schulte.it>
  *
  * Permission to use, copy, modify, and distribute this software for any
  * purpose with or without fee is hereby granted, provided that the above
@@ -49,12 +49,18 @@ struct db_stats_rec {
   bool close_min_null;
   bool close_max_null;
   bool close_avg_null;
+  bool candle_min_null;
+  bool candle_max_null;
+  bool candle_avg_null;
   struct Numeric *open_min;
   struct Numeric *open_max;
   struct Numeric *open_avg;
   struct Numeric *close_min;
   struct Numeric *close_max;
   struct Numeric *close_avg;
+  struct Numeric *candle_min;
+  struct Numeric *candle_max;
+  struct Numeric *candle_avg;
 };
 
 struct db_trade_rec {
@@ -201,6 +207,9 @@ void db_stats_open_duration(const void *const, const char *const,
                             const char *const, const struct Numeric *const);
 void db_stats_close_duration(const void *const, const char *const,
                              const char *const, const struct Numeric *const);
+void db_stats_candle_duration(const void *const, const char *const,
+                              const char *const, const struct Numeric *const,
+                              const struct Numeric *const);
 
 void db_trades_open(const void *const, const char *const, const char *const);
 bool db_trades_next(struct db_trade_rec *const, const void *const);

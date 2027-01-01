@@ -1,6 +1,6 @@
--- $JDTAUS$
+--- $JDTAUS$
 
--- Copyright (c) 2018 - 2026 Christian Schulte <cs@schulte.it>
+-- Copyright (c) 2018 - 2027 Christian Schulte <cs@schulte.it>
 --
 -- Permission to use, copy, modify, and distribute this software for any
 -- purpose with or without fee is hereby granted, provided that the above
@@ -18,7 +18,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict pcS92KfkALYT1SHZOYGnQQ2VRfpf1vNSSfG7wmNxU1BSeghLlgEqFIPQuwwjhGq
+\restrict MapakfuFDJGIfQyjnP7IEWH37eVN0A8qc1sM7UvgJF9kGdSNbPRubTeuNjY5URG
 
 -- Dumped from database version 17.12 (Debian 17.12-0+deb13u1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-0+deb13u1)
@@ -44,9 +44,9 @@ CREATE DATABASE "ABAGNALE" WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PR
 
 ALTER DATABASE "ABAGNALE" OWNER TO abagnale;
 
-\unrestrict pcS92KfkALYT1SHZOYGnQQ2VRfpf1vNSSfG7wmNxU1BSeghLlgEqFIPQuwwjhGq
+\unrestrict MapakfuFDJGIfQyjnP7IEWH37eVN0A8qc1sM7UvgJF9kGdSNbPRubTeuNjY5URG
 \connect "ABAGNALE"
-\restrict pcS92KfkALYT1SHZOYGnQQ2VRfpf1vNSSfG7wmNxU1BSeghLlgEqFIPQuwwjhGq
+\restrict MapakfuFDJGIfQyjnP7IEWH37eVN0A8qc1sM7UvgJF9kGdSNbPRubTeuNjY5URG
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -254,6 +254,16 @@ CREATE TABLE public."STATISTICS" (
     "CLOSE_MAX_NANOS" numeric,
     "CLOSE_AVG_NANOS" numeric,
     "CLOSE_CNT" numeric,
+    "CANDLE_MIN_NANOS" numeric,
+    "CANDLE_MAX_NANOS" numeric,
+    "CANDLE_AVG_NANOS" numeric,
+    "CANDLE_CNT" numeric,
+    "CANDLE_WNANOS" numeric,
+    CONSTRAINT "STATISTICS_CANDLE_AVG_NANOS_check" CHECK (("CANDLE_AVG_NANOS" >= (0)::numeric)),
+    CONSTRAINT "STATISTICS_CANDLE_CNT_check" CHECK (("CANDLE_CNT" >= (0)::numeric)),
+    CONSTRAINT "STATISTICS_CANDLE_MAX_NANOS_check" CHECK (("CANDLE_MAX_NANOS" >= (0)::numeric)),
+    CONSTRAINT "STATISTICS_CANDLE_MIN_NANOS_check" CHECK (("CANDLE_MIN_NANOS" >= (0)::numeric)),
+    CONSTRAINT "STATISTICS_CANDLE_WNANOS_check" CHECK (("CANDLE_WNANOS" >= (0)::numeric)),
     CONSTRAINT "STATISTICS_CLOSE_AVG_NANOS_check" CHECK (("CLOSE_AVG_NANOS" >= (0)::numeric)),
     CONSTRAINT "STATISTICS_CLOSE_CNT_check" CHECK (("CLOSE_CNT" >= (0)::numeric)),
     CONSTRAINT "STATISTICS_CLOSE_MAX_NANOS_check" CHECK (("CLOSE_MAX_NANOS" >= (0)::numeric)),
@@ -634,5 +644,5 @@ ALTER TABLE ONLY public."TREND_PLOTS"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict pcS92KfkALYT1SHZOYGnQQ2VRfpf1vNSSfG7wmNxU1BSeghLlgEqFIPQuwwjhGq
+\unrestrict MapakfuFDJGIfQyjnP7IEWH37eVN0A8qc1sM7UvgJF9kGdSNbPRubTeuNjY5URG
 

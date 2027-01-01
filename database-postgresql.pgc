@@ -2,7 +2,7 @@
 /* $JDTAUS$ */
 
 /*
- * Copyright (c) 2018 - 2026 Christian Schulte <cs@schulte.it>
+ * Copyright (c) 2018 - 2027 Christian Schulte <cs@schulte.it>
  *
  * Permission to use, copy, modify, and distribute this software for any
  * purpose with or without fee is hereby granted, provided that the above
@@ -764,6 +764,12 @@ bool db_stats(struct db_stats_rec *const stats, const void *const db,
   int close_max_ind[1] = {0};
   numeric *close_avg = Numeric_db(stats->close_avg);
   int close_avg_ind[1] = {0};
+  numeric *candle_min = Numeric_db(stats->candle_min);
+  int candle_min_ind[1] = {0};
+  numeric *candle_max = Numeric_db(stats->candle_max);
+  int candle_max_ind[1] = {0};
+  numeric *candle_avg = Numeric_db(stats->candle_avg);
+  int candle_avg_ind[1] = {0};
   EXEC SQL END DECLARE SECTION;
   EXEC SQL WHENEVER SQLWARNING CALL db_warn();
   EXEC SQL WHENEVER SQLERROR GOTO fatal;
@@ -775,13 +781,19 @@ bool db_stats(struct db_stats_rec *const stats, const void *const db,
            "OPEN_AVG_NANOS",
            "CLOSE_MIN_NANOS",
            "CLOSE_MAX_NANOS",
-           "CLOSE_AVG_NANOS"
+           "CLOSE_AVG_NANOS",
+           "CANDLE_MIN_NANOS",
+           "CANDLE_MAX_NANOS",
+           "CANDLE_AVG_NANOS"
     INTO :open_min :open_min_ind,
          :open_max :open_max_ind,
          :open_avg :open_avg_ind,
          :close_min :close_min_ind,
          :close_max :close_max_ind,
-         :close_avg :close_avg_ind
+         :close_avg :close_avg_ind,
+         :candle_min :candle_min_ind,
+         :candle_max :candle_max_ind,
+         :candle_avg :candle_avg_ind
     FROM "STATISTICS"
     WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
   EXEC SQL AT :con COMMIT;
@@ -795,6 +807,9 @@ bool db_stats(struct db_stats_rec *const stats, const void *const db,
   stats->close_min_null = close_min_ind[0] != 0 ? true : false;
   stats->close_max_null = close_max_ind[0] != 0 ? true : false;
   stats->close_avg_null = close_avg_ind[0] != 0 ? true : false;
+  stats->candle_min_null = candle_min_ind[0] != 0 ? true : false;
+  stats->candle_max_null = candle_max_ind[0] != 0 ? true : false;
+  stats->candle_avg_null = candle_avg_ind[0] != 0 ? true : false;
   return true;
 not_found:
   // clang-format off
@@ -952,6 +967,118 @@ not_found:
       :sql_dur,
       :sql_dur,
       1
+    );
+  EXEC SQL AT :con COMMIT;
+  // clang-format on
+#ifdef ABAG_SQL_DEBUG
+  ECPGdebug(0, stdout);
+#endif
+  return;
+fatal:
+  fail("%s: SQLSTATE %s: SQLCODE %ld: %s", con, sqlca.sqlstate, sqlca.sqlcode,
+       sqlca.sqlerrm.sqlerrmc);
+}
+
+void db_stats_candle_duration(const void *const db, const char *const e_id,
+                              const char *const m_id,
+                              const struct Numeric *const wnanos,
+                              const struct Numeric *const dur) {
+#ifdef ABAG_SQL_DEBUG
+  ECPGdebug(1, stdout);
+#endif
+  // clang-format off
+  EXEC SQL BEGIN DECLARE SECTION;
+  const char *con = String_chars(db);
+  const char *sql_e_id = e_id;
+  const char *sql_m_id = m_id;
+  numeric *sql_dur = Numeric_db(dur);
+  numeric *sql_wnanos = Numeric_db(wnanos);
+  EXEC SQL END DECLARE SECTION;
+  EXEC SQL WHENEVER SQLWARNING CALL db_warn();
+  EXEC SQL WHENEVER SQLERROR GOTO fatal;
+  EXEC SQL WHENEVER NOT FOUND GOTO not_found;
+  EXEC SQL AT :con BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
+  EXEC SQL AT :con
+    UPDATE
+      "STATISTICS"
+    SET
+      "CANDLE_MIN_NANOS" =
+        CASE WHEN "CANDLE_WNANOS" = :sql_wnanos
+        THEN
+          LEAST(COALESCE("CANDLE_MIN_NANOS", :sql_dur::numeric),
+           :sql_dur::numeric)
+        ELSE
+          :sql_dur
+        END,
+      "CANDLE_MAX_NANOS" =
+        CASE WHEN "CANDLE_WNANOS" = :sql_wnanos
+        THEN
+          GREATEST(COALESCE("CANDLE_MAX_NANOS", :sql_dur::numeric),
+            :sql_dur::numeric)
+        ELSE
+          :sql_dur
+        END,
+      "CLOSE_AVG_NANOS" =
+        CASE WHEN "CANDLE_WNANOS" = :sql_wnanos
+        THEN
+          (COALESCE("CANDLE_AVG_NANOS", 0) * COALESCE("CANDLE_CNT", 0) +
+            :sql_dur::numeric) / (COALESCE("CANDLE_CNT", 0) + 1)
+        ELSE
+          :sql_dur
+        END,
+      "CANDLE_CNT" =
+        CASE WHEN "CANDLE_WNANOS" = :sql_wnanos
+        THEN
+          COALESCE("CANDLE_CNT", 0) + 1
+        ELSE
+          1
+        END,
+      "CANDLE_WNANOS" = :sql_wnanos
+    WHERE "EXCHANGE_ID" = :sql_e_id AND "MARKET_ID" = :sql_m_id;
+  EXEC SQL AT :con COMMIT;
+  // clang-format on
+#ifdef ABAG_SQL_DEBUG
+  ECPGdebug(0, stdout);
+#endif
+  return;
+not_found:
+  // clang-format off
+  EXEC SQL WHENEVER SQLWARNING CALL db_warn();
+  EXEC SQL WHENEVER SQLERROR GOTO fatal;
+  EXEC SQL WHENEVER NOT FOUND GOTO fatal;
+  EXEC SQL AT :con
+    INSERT INTO "STATISTICS" (
+      "EXCHANGE_ID",
+      "MARKET_ID",
+      "OPEN_MIN_NANOS",
+      "OPEN_MAX_NANOS",
+      "OPEN_AVG_NANOS",
+      "OPEN_CNT",
+      "CLOSE_MIN_NANOS",
+      "CLOSE_MAX_NANOS",
+      "CLOSE_AVG_NANOS",
+      "CLOSE_CNT",
+      "CANDLE_MIN_NANOS",
+      "CANDLE_MAX_NANOS",
+      "CANDLE_AVG_NANOS",
+      "CANDLE_CNT",
+      "CANDLE_WNANOS"
+    ) VALUES (
+      :sql_e_id,
+      :sql_m_id,
+      NULL,
+      NULL,
+      NULL,
+      NULL,
+      NULL,
+      NULL,
+      NULL,
+      NULL,
+      :sql_dur,
+      :sql_dur,
+      :sql_dur,
+      1,
+      :sql_wnanos
     );
   EXEC SQL AT :con COMMIT;
   // clang-format on

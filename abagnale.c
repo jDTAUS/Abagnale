@@ -2,7 +2,7 @@
 /* $JDTAUS$ */
 
 /*
- * Copyright (c) 2018 - 2026 Christian Schulte <cs@schulte.it>
+ * Copyright (c) 2018 - 2027 Christian Schulte <cs@schulte.it>
  *
  * Permission to use, copy, modify, and distribute this software for any
  * purpose with or without fee is hereby granted, provided that the above
@@ -365,6 +365,9 @@ static struct abag_tls *const abag_tls(void) {
     tls->position_timeout.stats->close_min = Numeric_new();
     tls->position_timeout.stats->close_max = Numeric_new();
     tls->position_timeout.stats->close_avg = Numeric_new();
+    tls->position_timeout.stats->candle_min = Numeric_new();
+    tls->position_timeout.stats->candle_max = Numeric_new();
+    tls->position_timeout.stats->candle_avg = Numeric_new();
     tls->position_maintain.m = Numeric_new();
     tls->position_trigger.sr = Numeric_new();
     tls->position_trade.o_pr = Numeric_new();
@@ -472,6 +475,9 @@ static void abag_tls_dtor(void *e) {
   Numeric_delete(tls->position_timeout.stats->close_min);
   Numeric_delete(tls->position_timeout.stats->close_max);
   Numeric_delete(tls->position_timeout.stats->close_avg);
+  Numeric_delete(tls->position_timeout.stats->candle_min);
+  Numeric_delete(tls->position_timeout.stats->candle_max);
+  Numeric_delete(tls->position_timeout.stats->candle_avg);
   heap_free(tls->position_timeout.stats);
   Numeric_delete(tls->position_maintain.m);
   Numeric_delete(tls->position_trigger.sr);
@@ -2660,6 +2666,11 @@ static void trade_bet(const struct worker_ctx *restrict const w_ctx,
                    : NULL;
 
   if (p != NULL) {
+    Numeric_sub_to(t->open_cd.cnanos, t->open_cd.onanos, r0);
+    db_stats_candle_duration(w_ctx->db, String_chars(w_ctx->e->id),
+                             String_chars(w_ctx->m->id), w_ctx->m_cnf->wnanos,
+                             r0);
+
     if (!t->open_trg.set) {
       t->open_trg.set = true;
       t->open_trg.cnt++;
