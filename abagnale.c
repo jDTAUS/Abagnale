@@ -1838,9 +1838,9 @@ static void position_maintain(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         samples_per_hour(m, samples);
-        char *restrict const f_asc = Numeric_to_char(p->cl_factor, 4);
-        char *restrict const s_asc = Numeric_to_char(p->cl_samples, 0);
-        char *restrict const m_asc = Numeric_to_char(m, 4);
+        char *restrict const f_asc = Numeric_to_char_unscaled(p->cl_factor);
+        char *restrict const s_asc = Numeric_to_char_unscaled(p->cl_samples);
+        char *restrict const m_asc = Numeric_to_char_unscaled(m);
         char *restrict const p_info = position_string(w_ctx, t, p);
 
         wout("%s: %s: Position: Order open: %s, timeout: %s %s %s\n",
