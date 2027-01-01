@@ -1,5 +1,5 @@
 /* $SchulteIT: config.h 15252 2025-11-03 01:36:59Z schulte $ */
-/* $JDTAUS$ */
+/* $JDTAUS: config.h 9907 2026-12-29 17:54:25Z schulte $ */
 
 /*
  * Copyright (c) 2018 - 2026 Christian Schulte <cs@schulte.it>
