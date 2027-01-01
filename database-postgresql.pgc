@@ -1018,7 +1018,7 @@ void db_stats_candle_duration(const void *const db, const char *const e_id,
         ELSE
           :sql_dur
         END,
-      "CLOSE_AVG_NANOS" =
+      "CANDLE_AVG_NANOS" =
         CASE WHEN "CANDLE_WNANOS" = :sql_wnanos
         THEN
           (COALESCE("CANDLE_AVG_NANOS", 0) * COALESCE("CANDLE_CNT", 0) +
