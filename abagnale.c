@@ -1685,6 +1685,10 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
                              struct Position *restrict p,
                              const struct Array *restrict const samples,
                              const struct Sample *restrict const sample) {
+  const struct Numeric *restrict open_to;
+  const struct Numeric *restrict close_to;
+  const struct Numeric *restrict open_min;
+  const struct Numeric *restrict close_min;
   const struct abag_tls *restrict const tls = abag_tls();
   struct Numeric *restrict const age = tls->position_timeout.age;
   struct Numeric *restrict const stats_to = tls->position_timeout.stats_to;
@@ -1697,34 +1701,40 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
   const bool db = db_stats(stats, w_ctx->db, String_chars(w_ctx->e->id),
                            String_chars(w_ctx->m->id));
 
+  open_min = close_min = open_to = close_to = w_ctx->m_cnf->wnanos;
+
+  if (db) {
+    if (!stats->open_avg_null)
+      open_to = stats->open_avg;
+
+    if (!stats->close_avg_null)
+      close_to = stats->close_avg;
+
+    if (!stats->candle_avg_null) {
+      open_min = stats->candle_avg;
+      Numeric_mul_to(stats->candle_avg, Numeric_e, r0);
+      close_min = r0;
+    }
+  }
+
   switch (p->type) {
   case POSITION_TYPE_LONG:
     if (t->p_short.id == NULL) {
       min_nanos = w_ctx->m_cnf->open_minnanos;
       max_nanos = w_ctx->m_cnf->open_maxnanos;
 
-      if (db) {
-        if (min_nanos == NULL && !stats->candle_avg_null)
-          min_nanos = stats->candle_avg;
+      if (min_nanos == NULL)
+        min_nanos = open_min;
 
-        Numeric_copy_to(!stats->open_avg_null ? stats->open_avg
-                                              : w_ctx->m_cnf->wnanos,
-                        stats_to);
-      }
+      Numeric_copy_to(open_to, stats_to);
     } else {
       min_nanos = w_ctx->m_cnf->close_minnanos;
       max_nanos = w_ctx->m_cnf->close_maxnanos;
 
-      if (db) {
-        if (min_nanos == NULL && !stats->candle_avg_null) {
-          Numeric_mul_to(stats->candle_avg, Numeric_e, r0);
-          min_nanos = r0;
-        }
+      if (min_nanos == NULL)
+        min_nanos = close_min;
 
-        Numeric_copy_to(!stats->close_avg_null ? stats->close_avg
-                                               : w_ctx->m_cnf->wnanos,
-                        stats_to);
-      }
+      Numeric_copy_to(close_to, stats_to);
     }
     break;
   case POSITION_TYPE_SHORT:
@@ -1732,26 +1742,18 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
       min_nanos = w_ctx->m_cnf->open_minnanos;
       max_nanos = w_ctx->m_cnf->open_maxnanos;
 
-      if (db) {
-        if (min_nanos == NULL && !stats->candle_avg_null)
-          min_nanos = stats->candle_avg;
+      if (min_nanos == NULL)
+        min_nanos = open_min;
 
-        Numeric_copy_to(!stats->open_avg_null ? stats->open_avg
-                                              : w_ctx->m_cnf->wnanos,
-                        stats_to);
-      }
+      Numeric_copy_to(open_to, stats_to);
     } else {
       min_nanos = w_ctx->m_cnf->close_minnanos;
       max_nanos = w_ctx->m_cnf->close_maxnanos;
 
-      if (min_nanos == NULL && !stats->candle_avg_null) {
-        Numeric_mul_to(stats->candle_avg, Numeric_e, r0);
-        min_nanos = r0;
-      }
+      if (min_nanos == NULL)
+        min_nanos = close_min;
 
-      Numeric_copy_to(!stats->close_avg_null ? stats->close_avg
-                                             : w_ctx->m_cnf->wnanos,
-                      stats_to);
+      Numeric_copy_to(close_to, stats_to);
     }
     break;
   default:
