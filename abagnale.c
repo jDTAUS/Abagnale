@@ -2008,16 +2008,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
-        char *restrict const delay = Numeric_to_char(p->sl_samples, 0);
+        char *restrict const delay = Numeric_to_char_unscaled(p->sl_samples);
         char *restrict const s_pr =
             Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-        wout("%s: %s: Position: Entering stop loss(%" PRIuMAX
-             "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
-             "%" PRIuMAX "\n",
-             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-             p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->sl_dlcnt);
+        if (w_ctx->m_cnf->sl_dlcnt != 0)
+          wout("%s: %s: Position: Entering stop loss(%" PRIuMAX
+               "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
+               "%" PRIuMAX "\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay,
+               w_ctx->m_cnf->sl_dlcnt);
+        else
+          wout("%s: %s: Position: Entering stop loss(%" PRIuMAX
+               "): %s 1%s@%s%s, stop-loss-delay: %s tickers\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay);
 
         wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
              String_chars(w_ctx->m->nm), p_info);
@@ -2037,16 +2045,23 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
     if (verbose) {
       char *restrict const p_info = position_string(w_ctx, t, p);
-      char *restrict const delay = Numeric_to_char(p->sl_samples, 0);
+      char *restrict const delay = Numeric_to_char_unscaled(p->sl_samples);
       char *restrict const s_pr =
           Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-      wout("%s: %s: Position: Leaving stop loss(%" PRIuMAX
-           "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
-           "%" PRIuMAX "\n",
-           String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-           p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-           s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->sl_dlcnt);
+      if (w_ctx->m_cnf->sl_dlcnt != 0)
+        wout("%s: %s: Position: Leaving stop loss(%" PRIuMAX
+             "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
+             "%" PRIuMAX "\n",
+             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+             p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->sl_dlcnt);
+      else
+        wout("%s: %s: Position: Leaving stop loss(%" PRIuMAX
+             "): %s 1%s@%s%s, stop-loss-delay: %s tickers\n",
+             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+             p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+             s_pr, String_chars(w_ctx->m->q_id), delay);
 
       wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
            String_chars(w_ctx->m->nm), p_info);
@@ -2074,16 +2089,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
-        char *restrict const delay = Numeric_to_char(p->tp_samples, 0);
+        char *restrict const delay = Numeric_to_char_unscaled(p->tp_samples);
         char *restrict const s_pr =
             Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-        wout("%s: %s: Position: Entering take profit(%" PRIuMAX
-             "): %s 1%s@%s%s, take-profit-delay: %s tickers, "
-             "take-profit-delays: %" PRIuMAX "\n",
-             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-             p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tp_dlcnt);
+        if (w_ctx->m_cnf->tp_dlcnt != 0)
+          wout("%s: %s: Position: Entering take profit(%" PRIuMAX
+               "): %s 1%s@%s%s, take-profit-delay: %s tickers, "
+               "take-profit-delays: %" PRIuMAX "\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay,
+               w_ctx->m_cnf->tp_dlcnt);
+        else
+          wout("%s: %s: Position: Entering take profit(%" PRIuMAX
+               "): %s 1%s@%s%s, take-profit-delay: %s tickers\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay);
 
         wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
              String_chars(w_ctx->m->nm), p_info);
@@ -2103,16 +2126,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
     if (verbose) {
       char *restrict const p_info = position_string(w_ctx, t, p);
-      char *restrict const delay = Numeric_to_char(p->tp_samples, 0);
+      char *restrict const delay = Numeric_to_char_unscaled(p->tp_samples);
       char *restrict const s_pr =
           Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-      wout("%s: %s: Position: Leaving take profit(%" PRIuMAX
-           "): %s 1%s@%s%s, take-profit-delay: %s tickers, take-profit-delays: "
-           "%" PRIuMAX "\n",
-           String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-           p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-           s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tp_dlcnt);
+      if (w_ctx->m_cnf->tp_dlcnt != 0)
+        wout("%s: %s: Position: Leaving take profit(%" PRIuMAX
+             "): %s 1%s@%s%s, take-profit-delay: %s tickers, "
+             "take-profit-delays: "
+             "%" PRIuMAX "\n",
+             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+             p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tp_dlcnt);
+      else
+        wout("%s: %s: Position: Leaving take profit(%" PRIuMAX
+             "): %s 1%s@%s%s, take-profit-delay: %s tickers\n",
+             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+             p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+             s_pr, String_chars(w_ctx->m->q_id), delay);
 
       wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
            String_chars(w_ctx->m->nm), p_info);
@@ -2137,16 +2168,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
-        char *restrict const delay = Numeric_to_char(p->sl_samples, 0);
+        char *restrict const delay = Numeric_to_char_unscaled(p->sl_samples);
         char *restrict const s_pr =
             Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-        wout("%s: %s: Position: Reentering stop loss(%" PRIuMAX
-             "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
-             "%" PRIuMAX "\n",
-             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-             p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->sl_dlcnt);
+        if (w_ctx->m_cnf->sl_dlcnt != 0)
+          wout("%s: %s: Position: Reentering stop loss(%" PRIuMAX
+               "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
+               "%" PRIuMAX "\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay,
+               w_ctx->m_cnf->sl_dlcnt);
+        else
+          wout("%s: %s: Position: Reentering stop loss(%" PRIuMAX
+               "): %s 1%s@%s%s, stop-loss-delay: %s tickers\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay);
 
         wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
              String_chars(w_ctx->m->nm), p_info);
@@ -2175,16 +2214,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
-        char *restrict const delay = Numeric_to_char(p->tl_samples, 0);
+        char *restrict const delay = Numeric_to_char_unscaled(p->tl_samples);
         char *restrict const s_pr =
             Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-        wout("%s: %s: Position: Entering take loss(%" PRIuMAX
-             "): %s 1%s@%s%s, take-loss-delay: %s tickers, take-loss-delays: "
-             "%" PRIuMAX "\n",
-             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-             p->tl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tl_dlcnt);
+        if (w_ctx->m_cnf->tl_dlcnt != 0)
+          wout("%s: %s: Position: Entering take loss(%" PRIuMAX
+               "): %s 1%s@%s%s, take-loss-delay: %s tickers, take-loss-delays: "
+               "%" PRIuMAX "\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->tl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay,
+               w_ctx->m_cnf->tl_dlcnt);
+        else
+          wout("%s: %s: Position: Entering take loss(%" PRIuMAX
+               "): %s 1%s@%s%s, take-loss-delay: %s tickers\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->tl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay);
 
         wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
              String_chars(w_ctx->m->nm), p_info);
@@ -2204,16 +2251,23 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
     if (verbose) {
       char *restrict const p_info = position_string(w_ctx, t, p);
-      char *restrict const delay = Numeric_to_char(p->tl_samples, 0);
+      char *restrict const delay = Numeric_to_char_unscaled(p->tl_samples);
       char *restrict const s_pr =
           Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-      wout("%s: %s: Position: Leaving take loss(%" PRIuMAX
-           "): %s 1%s@%s%s, take-loss-delay: %s tickers, take-loss-delays: "
-           "%" PRIuMAX "\n",
-           String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-           p->tl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-           s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tl_dlcnt);
+      if (w_ctx->m_cnf->tl_dlcnt != 0)
+        wout("%s: %s: Position: Leaving take loss(%" PRIuMAX
+             "): %s 1%s@%s%s, take-loss-delay: %s tickers, take-loss-delays: "
+             "%" PRIuMAX "\n",
+             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+             p->tl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tl_dlcnt);
+      else
+        wout("%s: %s: Position: Leaving take loss(%" PRIuMAX
+             "): %s 1%s@%s%s, take-loss-delay: %s tickers\n",
+             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+             p->tl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+             s_pr, String_chars(w_ctx->m->q_id), delay);
 
       wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
            String_chars(w_ctx->m->nm), p_info);
@@ -2238,16 +2292,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
-        char *restrict const delay = Numeric_to_char(p->sl_samples, 0);
+        char *restrict const delay = Numeric_to_char_unscaled(p->sl_samples);
         char *restrict const s_pr =
             Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-        wout("%s: %s: Position: Reentering stop loss(%" PRIuMAX
-             "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
-             "%" PRIuMAX "\n",
-             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-             p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->sl_dlcnt);
+        if (w_ctx->m_cnf->sl_dlcnt != 0)
+          wout("%s: %s: Position: Reentering stop loss(%" PRIuMAX
+               "): %s 1%s@%s%s, stop-loss-delay: %s tickers, stop-loss-delays: "
+               "%" PRIuMAX "\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay,
+               w_ctx->m_cnf->sl_dlcnt);
+        else
+          wout("%s: %s: Position: Reentering stop loss(%" PRIuMAX
+               "): %s 1%s@%s%s, stop-loss-delay: %s tickers\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->sl_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay);
 
         wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
              String_chars(w_ctx->m->nm), p_info);
@@ -2273,16 +2335,24 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
 
       if (verbose) {
         char *restrict const p_info = position_string(w_ctx, t, p);
-        char *restrict const delay = Numeric_to_char(p->tp_samples, 0);
+        char *restrict const delay = Numeric_to_char_unscaled(p->tp_samples);
         char *restrict const s_pr =
             Numeric_to_char(sample->price, w_ctx->m->p_sc);
 
-        wout("%s: %s: Position: Reentering take profit(%" PRIuMAX
-             "): %s 1%s@%s%s, take-profit-delay: %s tickers, "
-             "take-profit-delays: %" PRIuMAX "\n",
-             String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
-             p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
-             s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tp_dlcnt);
+        if (w_ctx->m_cnf->tp_dlcnt != 0)
+          wout("%s: %s: Position: Reentering take profit(%" PRIuMAX
+               "): %s 1%s@%s%s, take-profit-delay: %s tickers, "
+               "take-profit-delays: %" PRIuMAX "\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay,
+               w_ctx->m_cnf->tp_dlcnt);
+        else
+          wout("%s: %s: Position: Reentering take profit(%" PRIuMAX
+               "): %s 1%s@%s%s, take-profit-delay: %s tickers\n",
+               String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
+               p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
+               s_pr, String_chars(w_ctx->m->q_id), delay);
 
         wout("%s: %s: %s\n", String_chars(w_ctx->e->nm),
              String_chars(w_ctx->m->nm), p_info);
