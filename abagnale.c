@@ -1,5 +1,5 @@
 /* $SchulteIT: abagnale.c 15281 2025-11-05 06:02:51Z schulte $ */
-/* $JDTAUS$ */
+/* $JDTAUS: abagnale.c 9917 2027-01-02 10:41:18Z schulte $ */
 
 /*
  * Copyright (c) 2018 - 2027 Christian Schulte <cs@schulte.it>
