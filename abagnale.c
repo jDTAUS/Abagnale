@@ -1703,17 +1703,28 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
       min_nanos = w_ctx->m_cnf->open_minnanos;
       max_nanos = w_ctx->m_cnf->open_maxnanos;
 
-      Numeric_copy_to(db && !stats->open_avg_null ? stats->open_avg
-                                                  : w_ctx->m_cnf->wnanos,
-                      stats_to);
+      if (db) {
+        if (min_nanos == NULL && !stats->candle_avg_null)
+          min_nanos = stats->candle_avg;
 
+        Numeric_copy_to(!stats->open_avg_null ? stats->open_avg
+                                              : w_ctx->m_cnf->wnanos,
+                        stats_to);
+      }
     } else {
       min_nanos = w_ctx->m_cnf->close_minnanos;
       max_nanos = w_ctx->m_cnf->close_maxnanos;
 
-      Numeric_copy_to(db && !stats->close_avg_null ? stats->close_avg
-                                                   : w_ctx->m_cnf->wnanos,
-                      stats_to);
+      if (db) {
+        if (min_nanos == NULL && !stats->candle_avg_null) {
+          Numeric_mul_to(stats->candle_avg, Numeric_e, r0);
+          min_nanos = r0;
+        }
+
+        Numeric_copy_to(!stats->close_avg_null ? stats->close_avg
+                                               : w_ctx->m_cnf->wnanos,
+                        stats_to);
+      }
     }
     break;
   case POSITION_TYPE_SHORT:
@@ -1721,16 +1732,25 @@ static void position_timeout(const struct worker_ctx *restrict const w_ctx,
       min_nanos = w_ctx->m_cnf->open_minnanos;
       max_nanos = w_ctx->m_cnf->open_maxnanos;
 
-      Numeric_copy_to(db && !stats->open_avg_null ? stats->open_avg
-                                                  : w_ctx->m_cnf->wnanos,
-                      stats_to);
+      if (db) {
+        if (min_nanos == NULL && !stats->candle_avg_null)
+          min_nanos = stats->candle_avg;
 
+        Numeric_copy_to(!stats->open_avg_null ? stats->open_avg
+                                              : w_ctx->m_cnf->wnanos,
+                        stats_to);
+      }
     } else {
       min_nanos = w_ctx->m_cnf->close_minnanos;
       max_nanos = w_ctx->m_cnf->close_maxnanos;
 
-      Numeric_copy_to(db && !stats->close_avg_null ? stats->close_avg
-                                                   : w_ctx->m_cnf->wnanos,
+      if (min_nanos == NULL && !stats->candle_avg_null) {
+        Numeric_mul_to(stats->candle_avg, Numeric_e, r0);
+        min_nanos = r0;
+      }
+
+      Numeric_copy_to(!stats->close_avg_null ? stats->close_avg
+                                             : w_ctx->m_cnf->wnanos,
                       stats_to);
     }
     break;
@@ -2133,8 +2153,7 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       if (w_ctx->m_cnf->tp_dlcnt != 0)
         wout("%s: %s: Position: Leaving take profit(%" PRIuMAX
              "): %s 1%s@%s%s, take-profit-delay: %s tickers, "
-             "take-profit-delays: "
-             "%" PRIuMAX "\n",
+             "take-profit-delays: %" PRIuMAX "\n",
              String_chars(w_ctx->e->nm), String_chars(w_ctx->m->nm),
              p->tp_trg.cnt, String_chars(t->id), String_chars(w_ctx->m->b_id),
              s_pr, String_chars(w_ctx->m->q_id), delay, w_ctx->m_cnf->tp_dlcnt);
