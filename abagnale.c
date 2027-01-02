@@ -1998,11 +1998,11 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       Numeric_copy_to(sample->nanos, p->sl_trg.nanos);
       Numeric_copy_to(sample->price, p->sl_trg.price);
 
-      if (w_ctx->m_cnf->sl_dlnanos != NULL && w_ctx->m_cnf->sl_dlcnt > 0) {
+      if (w_ctx->m_cnf->sl_dlnanos != NULL) {
         samples_per_nano(sr, samples);
         Numeric_mul_to(sr, w_ctx->m_cnf->sl_dlnanos, p->sl_samples);
       } else
-        Numeric_copy_to(Numeric_0, p->sl_samples);
+        Numeric_copy_to(Numeric_1, p->sl_samples);
 
       position_state_save(w_ctx->db, t, p);
 
@@ -2026,7 +2026,7 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
         Numeric_char_free(delay);
         Numeric_char_free(s_pr);
       }
-    } else if (w_ctx->m_cnf->sl_dlnanos != NULL && w_ctx->m_cnf->sl_dlcnt > 0)
+    } else if (w_ctx->m_cnf->sl_dlnanos != NULL)
       Numeric_dec(p->sl_samples);
   } else if (p->sl_trg.set) {
     p->sl_trg.set = false;
@@ -2064,11 +2064,11 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       Numeric_copy_to(sample->nanos, p->tp_trg.nanos);
       Numeric_copy_to(sample->price, p->tp_trg.price);
 
-      if (w_ctx->m_cnf->tp_dlnanos != NULL && w_ctx->m_cnf->tp_dlcnt > 0) {
+      if (w_ctx->m_cnf->tp_dlnanos != NULL) {
         samples_per_nano(sr, samples);
         Numeric_mul_to(sr, w_ctx->m_cnf->tp_dlnanos, p->tp_samples);
       } else
-        Numeric_copy_to(Numeric_0, p->tp_samples);
+        Numeric_copy_to(Numeric_1, p->tp_samples);
 
       position_state_save(w_ctx->db, t, p);
 
@@ -2092,7 +2092,7 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
         Numeric_char_free(delay);
         Numeric_char_free(s_pr);
       }
-    } else if (w_ctx->m_cnf->tp_dlnanos != NULL && w_ctx->m_cnf->tp_dlcnt > 0)
+    } else if (w_ctx->m_cnf->tp_dlnanos != NULL)
       Numeric_dec(p->tp_samples);
   } else if (p->tp_trg.set) {
     p->tp_trg.set = false;
@@ -2127,11 +2127,11 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       Numeric_copy_to(sample->price, p->sl_trg.price);
       p->sl_trg.cnt++;
 
-      if (w_ctx->m_cnf->sl_dlnanos != NULL && w_ctx->m_cnf->sl_dlcnt > 0) {
+      if (w_ctx->m_cnf->sl_dlnanos != NULL) {
         samples_per_nano(sr, samples);
         Numeric_mul_to(sr, w_ctx->m_cnf->sl_dlnanos, p->sl_samples);
       } else
-        Numeric_copy_to(Numeric_0, p->sl_samples);
+        Numeric_copy_to(Numeric_1, p->sl_samples);
 
       position_state_save(w_ctx->db, t, p);
 
@@ -2165,11 +2165,11 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       Numeric_copy_to(sample->nanos, p->tl_trg.nanos);
       Numeric_copy_to(sample->price, p->tl_trg.price);
 
-      if (w_ctx->m_cnf->tl_dlnanos != NULL && w_ctx->m_cnf->tl_dlcnt > 0) {
+      if (w_ctx->m_cnf->tl_dlnanos != NULL) {
         samples_per_nano(sr, samples);
         Numeric_mul_to(sr, w_ctx->m_cnf->tl_dlnanos, p->tl_samples);
       } else
-        Numeric_copy_to(Numeric_0, p->tl_samples);
+        Numeric_copy_to(Numeric_1, p->tl_samples);
 
       position_state_save(w_ctx->db, t, p);
 
@@ -2228,11 +2228,11 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       Numeric_copy_to(sample->price, p->sl_trg.price);
       p->sl_trg.cnt++;
 
-      if (w_ctx->m_cnf->sl_dlnanos != NULL && w_ctx->m_cnf->tl_dlcnt > 0) {
+      if (w_ctx->m_cnf->sl_dlnanos != NULL) {
         samples_per_nano(sr, samples);
         Numeric_mul_to(sr, w_ctx->m_cnf->sl_dlnanos, p->sl_samples);
       } else
-        Numeric_copy_to(Numeric_0, p->sl_samples);
+        Numeric_copy_to(Numeric_1, p->sl_samples);
 
       position_state_save(w_ctx->db, t, p);
 
@@ -2263,11 +2263,11 @@ static void position_trigger(const struct worker_ctx *restrict const w_ctx,
       Numeric_copy_to(sample->price, p->tp_trg.price);
       p->tp_trg.cnt++;
 
-      if (w_ctx->m_cnf->tp_dlnanos != NULL && w_ctx->m_cnf->tp_dlcnt > 0) {
+      if (w_ctx->m_cnf->tp_dlnanos != NULL) {
         samples_per_nano(sr, samples);
         Numeric_mul_to(sr, w_ctx->m_cnf->tp_dlnanos, p->tp_samples);
       } else
-        Numeric_copy_to(Numeric_0, p->tp_samples);
+        Numeric_copy_to(Numeric_1, p->tp_samples);
 
       position_state_save(w_ctx->db, t, p);
 
@@ -2313,7 +2313,8 @@ static void position_trade(const struct worker_ctx *restrict const w_ctx,
 
   if (p->tp_trg.set) {
     if (Numeric_cmp(p->tp_samples, Numeric_1) < 0 ||
-        p->tp_trg.cnt > w_ctx->m_cnf->tp_dlcnt) {
+        (w_ctx->m_cnf->tp_dlcnt != 0 &&
+         p->tp_trg.cnt > w_ctx->m_cnf->tp_dlcnt)) {
       tr_info = "Take profit";
       tr_nanos = p->tp_trg.nanos;
       Numeric_copy_to(p->tp_trg.price, o_pr);
@@ -2324,7 +2325,8 @@ static void position_trade(const struct worker_ctx *restrict const w_ctx,
 
   if (p->sl_trg.set) {
     if (Numeric_cmp(p->sl_samples, Numeric_1) < 0 ||
-        p->sl_trg.cnt > w_ctx->m_cnf->sl_dlcnt) {
+        (w_ctx->m_cnf->sl_dlcnt != 0 &&
+         p->sl_trg.cnt > w_ctx->m_cnf->sl_dlcnt)) {
       tr_info = "Stop loss";
       tr_nanos = p->sl_trg.nanos;
       Numeric_copy_to(p->sl_trg.price, o_pr);
@@ -2335,7 +2337,8 @@ static void position_trade(const struct worker_ctx *restrict const w_ctx,
 
   if (p->tl_trg.set) {
     if (Numeric_cmp(p->tl_samples, Numeric_1) < 0 ||
-        p->tl_trg.cnt > w_ctx->m_cnf->tl_dlcnt) {
+        (w_ctx->m_cnf->tl_dlcnt != 0 &&
+         p->tl_trg.cnt > w_ctx->m_cnf->tl_dlcnt)) {
       tr_info = "Take loss";
       tr_nanos = p->tl_trg.nanos;
       Numeric_copy_to(p->tl_trg.price, o_pr);
